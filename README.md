@@ -15,6 +15,7 @@ La web está pensada para publicarse gratis en GitHub Pages.
 ├── .gitignore
 ├── assets/
 │   ├── css/
+│   │   ├── sorpresa.css
 │   │   └── styles.css
 │   ├── data/
 │   │   └── recipes.json
@@ -23,8 +24,8 @@ La web está pensada para publicarse gratis en GitHub Pages.
 │   │   └── recetas/
 │   └── js/
 │       ├── admin.js
-│       ├── auth.js
-│       └── main.js
+│       ├── main.js
+│       └── sorpresa.js
 ├── docs/
 │   └── guia-git-github-pages.md
 ├── source-docs/
@@ -55,8 +56,6 @@ Abre en el navegador:
 ```text
 http://localhost:8000
 ```
-
-La contraseña familiar no se documenta en este README. Compártela por un canal privado.
 
 También puedes abrir el editor amable en:
 
@@ -282,37 +281,17 @@ Para regenerar solo datos sin extraer imagenes:
 python tools/extract_recipes.py --no-images
 ```
 
-## Cómo cambiar la contraseña
+## Sorpresa de cumpleaños
 
-La contraseña no está escrita en texto plano. Para cambiarla, calcula un nuevo hash y sustituye `ACCESS_DIGEST` en `assets/js/auth.js`.
+`assets/js/sorpresa.js` + `assets/css/sorpresa.css` muestran una felicitación con confeti, globos y la foto `assets/img/sorpresa.jpg` cada **11 de diciembre** (una vez al día por dispositivo). Ese día aparece además un botón 🎉 en la cabecera para volver a verla.
 
-Ejemplo:
+- Para verla cuando quieras: añade `?sorpresa` a la dirección (`index.html?sorpresa`).
+- Para cambiar la fecha: `BIRTHDAY_MONTH` y `BIRTHDAY_DAY` al inicio de `sorpresa.js` (el mes empieza en 0).
+- Para cambiar la foto o los textos: sustituye `assets/img/sorpresa.jpg` y edita `buildOverlay()`.
 
-```bash
-python -c "import hashlib; print(hashlib.sha256('recetario-familiar::2026::TU_NUEVA_CONTRASENA'.encode('utf-8')).hexdigest())"
-```
+## Privacidad
 
-Después pega el resultado en:
-
-```js
-const ACCESS_DIGEST = "HASH_GENERADO";
-```
-
-La sesión se guarda con `sessionStorage`: normalmente se mantiene mientras la pestaña del navegador siga abierta. El botón `Bloquear` cierra el acceso en ese navegador.
-
-## Limitaciones de seguridad
-
-La contraseña en JavaScript no es seguridad real.
-
-Aunque la pantalla inicial oculte visualmente el recetario, cualquier persona con conocimientos puede inspeccionar el código fuente, abrir `assets/data/recipes.json` directamente o descargar los archivos publicados. El hash evita que la contraseña aparezca escrita de forma evidente, pero no convierte esto en un login real.
-
-Medidas incluidas de baja exposición:
-
-- `robots.txt` con `Disallow: /`
-- metatags `noindex, nofollow`
-- pantalla inicial con contraseña doméstica
-
-Estas medidas reducen accesos casuales, pero no protegen información sensible. No subas datos personales, apellidos completos, teléfonos, direcciones, recetas con notas privadas delicadas ni fotos familiares privadas.
+La web ya no tiene contraseña: cualquiera con el enlace puede verla. Se mantienen `robots.txt` con `Disallow: /` y los metatags `noindex, nofollow` para que los buscadores no la indexen, pero no protegen nada: no subas datos personales, teléfonos, direcciones ni fotos familiares privadas.
 
 ## Qué subir a GitHub
 
@@ -324,7 +303,6 @@ Sube:
 - `robots.txt`
 - `.gitignore`
 - `assets/css/styles.css`
-- `assets/js/auth.js`
 - `assets/js/admin.js`
 - `assets/js/main.js`
 - `assets/data/recipes.json`
@@ -383,7 +361,7 @@ https://TU_USUARIO.github.io/NOMBRE_DEL_REPOSITORIO/
 
 ## Cómo actualizar la web en el futuro
 
-Después de editar recetas, imágenes, estilos o contraseña:
+Después de editar recetas, imágenes o estilos:
 
 ```bash
 git status

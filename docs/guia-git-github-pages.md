@@ -142,7 +142,7 @@ Ejemplos de mensajes:
 ```bash
 git commit -m "Añadir fotos de recetas"
 git commit -m "Corregir categorías de recetas"
-git commit -m "Actualizar contraseña del recetario"
+git commit -m "Mejorar el diseño de la web"
 ```
 
 ## 13. Comprobar que GitHub Pages se actualizó

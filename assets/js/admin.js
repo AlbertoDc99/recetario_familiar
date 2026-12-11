@@ -540,18 +540,5 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    let started = false;
-    const startOnce = () => {
-      if (!started) {
-        started = true;
-        start();
-      }
-    };
-
-    window.addEventListener("recetario:unlocked", startOnce);
-    if (window.RecetarioAuth?.isUnlocked()) {
-      startOnce();
-    }
-  });
+  document.addEventListener("DOMContentLoaded", start);
 })();

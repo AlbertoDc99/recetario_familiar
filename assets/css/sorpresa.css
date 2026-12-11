@@ -1,0 +1,262 @@
+/* Sorpresa de cumpleaños (ver assets/js/sorpresa.js) */
+
+body.surprise-open {
+  overflow: hidden;
+}
+
+.surprise-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.surprise {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(224, 165, 38, 0.28), transparent 55%),
+    radial-gradient(circle at 15% 90%, rgba(217, 87, 122, 0.3), transparent 45%),
+    linear-gradient(160deg, #3a1d2a 0%, #5a2a2f 45%, #7c432c 100%);
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.surprise.is-visible {
+  opacity: 1;
+}
+
+.surprise.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.6s;
+}
+
+.surprise-stage {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 32px, 720px);
+  margin: auto;
+  padding: 28px 0 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--white);
+}
+
+.surprise-kicker {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f2c14e;
+  opacity: 0;
+  animation: surprise-fade-up 0.8s 0.3s ease forwards;
+}
+
+.surprise-title {
+  margin: 0;
+  font-size: clamp(2.1rem, 8.5vw, 4.2rem);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.05;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+.surprise-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(-1.2em) rotate(-12deg) scale(0.6);
+  animation: surprise-letter 0.7s calc(0.5s + var(--i) * 0.06s) cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+}
+
+.surprise-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.surprise-photo {
+  position: relative;
+  margin: 8px 0 4px;
+  padding: 12px 12px 44px;
+  background: #fffdf8;
+  border-radius: 3px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: scale(0.2) rotate(-18deg) translateY(80px);
+  animation: surprise-photo 1.1s 1.3s cubic-bezier(0.2, 1.3, 0.35, 1) forwards;
+}
+
+.surprise-photo::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 96px;
+  height: 28px;
+  background: rgba(242, 193, 78, 0.78);
+  transform: translateX(-50%) rotate(-3deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.surprise-photo img {
+  width: auto;
+  max-width: min(100%, 560px);
+  max-height: 42vh;
+  border-radius: 2px;
+}
+
+.surprise-photo figcaption {
+  position: absolute;
+  inset: auto 0 12px;
+  color: var(--clay-dark);
+  font-size: 1.15rem;
+  font-style: italic;
+}
+
+.surprise-message {
+  max-width: 34rem;
+  margin: 4px 0 0;
+  color: rgba(255, 253, 248, 0.92);
+  font-size: clamp(1rem, 2.6vw, 1.2rem);
+  opacity: 0;
+  animation: surprise-fade-up 0.9s 2.6s ease forwards;
+}
+
+.surprise-close {
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2c14e;
+  color: #3a1d2a;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  animation: surprise-fade-up 0.8s 3.2s ease forwards;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.surprise-close:hover {
+  background: #ffd770;
+  transform: translateY(-2px);
+}
+
+.surprise-close:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+
+/* Globos que suben */
+.surprise-balloons {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.surprise-balloon {
+  position: absolute;
+  bottom: -160px;
+  width: var(--size, 70px);
+  height: calc(var(--size, 70px) * 1.22);
+  border-radius: 50% 50% 48% 48%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55) 0 10%, transparent 11%), var(--color, #a85f3d);
+  opacity: 0.9;
+  animation: surprise-rise var(--time, 14s) var(--delay, 0s) ease-in infinite;
+}
+
+.surprise-balloon::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 70px;
+  background: rgba(255, 253, 248, 0.5);
+}
+
+.surprise-balloon.b1 { left: 4%;  --size: 64px; --color: #d9577a; --time: 13s; --delay: 0.6s; }
+.surprise-balloon.b2 { left: 14%; --size: 80px; --color: #e0a526; --time: 16s; --delay: 2.2s; }
+.surprise-balloon.b3 { left: 26%; --size: 58px; --color: #3f8f9b; --time: 12s; --delay: 4.5s; }
+.surprise-balloon.b4 { left: 38%; --size: 72px; --color: #a85f3d; --time: 15s; --delay: 1.4s; }
+.surprise-balloon.b5 { left: 52%; --size: 60px; --color: #8e5fb0; --time: 14s; --delay: 5.5s; }
+.surprise-balloon.b6 { left: 63%; --size: 84px; --color: #66724a; --time: 17s; --delay: 0.2s; }
+.surprise-balloon.b7 { left: 75%; --size: 62px; --color: #d9577a; --time: 12.5s; --delay: 3.4s; }
+.surprise-balloon.b8 { left: 86%; --size: 76px; --color: #e0a526; --time: 15.5s; --delay: 6.2s; }
+.surprise-balloon.b9 { left: 94%; --size: 56px; --color: #3f8f9b; --time: 13.5s; --delay: 1.9s; }
+
+.party-button {
+  padding-inline: 12px;
+}
+
+@keyframes surprise-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes surprise-letter {
+  to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+
+@keyframes surprise-photo {
+  60%  { opacity: 1; transform: scale(1.04) rotate(-1deg) translateY(0); }
+  100% { opacity: 1; transform: scale(1) rotate(-2deg) translateY(0); }
+}
+
+@keyframes surprise-rise {
+  0%   { transform: translate(0, 0) rotate(-4deg); }
+  50%  { transform: translate(18px, -60vh) rotate(4deg); }
+  100% { transform: translate(-10px, -125vh) rotate(-3deg); }
+}
+
+@media (max-width: 560px) {
+  .surprise-balloon {
+    opacity: 0.6;
+  }
+}
+
+@media (max-height: 640px) {
+  .surprise-photo img {
+    max-height: 34vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surprise,
+  .surprise.is-closing {
+    transition: none;
+  }
+
+  .surprise-kicker,
+  .surprise-letter,
+  .surprise-photo,
+  .surprise-message,
+  .surprise-close {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+
+  .surprise-photo {
+    transform: rotate(-2deg);
+  }
+
+  .surprise-balloon {
+    animation: none;
+    bottom: 12%;
+  }
+}

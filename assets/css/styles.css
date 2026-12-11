@@ -53,25 +53,6 @@ img {
   display: none !important;
 }
 
-.auth-screen {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background:
-    linear-gradient(rgba(45, 37, 28, 0.28), rgba(45, 37, 28, 0.36)),
-    url("../img/placeholder.jpg") center / cover no-repeat;
-}
-
-.auth-panel {
-  width: min(100%, 430px);
-  padding: 34px;
-  border: 1px solid rgba(255, 253, 248, 0.7);
-  border-radius: var(--radius);
-  background: rgba(255, 253, 248, 0.93);
-  box-shadow: var(--shadow);
-}
-
 .eyebrow,
 .brand-kicker {
   margin: 0 0 8px;
@@ -83,20 +64,12 @@ img {
   text-transform: uppercase;
 }
 
-.auth-panel h1,
 .intro-band h1 {
   margin: 0;
   font-size: clamp(2rem, 5vw, 4rem);
   line-height: 1;
 }
 
-.auth-copy {
-  margin: 16px 0 24px;
-  color: var(--muted);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.auth-form label,
 .search-block label,
 .filter-block legend {
   display: block;
@@ -107,13 +80,6 @@ img {
   font-weight: 700;
 }
 
-.password-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-}
-
-input[type="password"],
 input[type="search"] {
   width: 100%;
   min-height: 44px;
@@ -134,7 +100,6 @@ button:focus-visible,
   outline-offset: 3px;
 }
 
-.password-row button,
 .primary-button {
   min-height: 44px;
   border: 0;
@@ -146,17 +111,8 @@ button:focus-visible,
   font-weight: 700;
 }
 
-.password-row button:hover,
 .primary-button:hover {
   background: var(--olive-dark);
-}
-
-.auth-error {
-  margin: 12px 0 0;
-  color: var(--clay-dark);
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.92rem;
-  font-weight: 700;
 }
 
 .site-header {
@@ -1255,14 +1211,6 @@ select {
 }
 
 @media (max-width: 560px) {
-  .auth-panel {
-    padding: 24px;
-  }
-
-  .password-row {
-    grid-template-columns: 1fr;
-  }
-
   .header-inner {
     width: min(100% - 24px, var(--content));
   }
@@ -1279,7 +1227,7 @@ select {
   }
 
   .brand-title {
-    max-width: 105px;
+    max-width: 150px;
     font-size: 0.95rem;
   }
 
@@ -1328,5 +1276,55 @@ select {
 
   .image-helper img {
     width: 100%;
+  }
+}
+
+/* Impresión: solo la receta, sin botones ni cabecera */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .site-header,
+  .back-button,
+  .detail-actions,
+  .favorite-button,
+  .cooking-toggle,
+  .assistant-shell,
+  .planner-shell,
+  .controls-band,
+  .daily-shell,
+  .party-button,
+  .surprise,
+  .surprise-confetti {
+    display: none !important;
+  }
+
+  main {
+    width: 100%;
+    padding: 0;
+  }
+
+  .detail-layout {
+    display: block;
+  }
+
+  .detail-image {
+    max-width: 60%;
+    max-height: 7cm;
+    margin: 0 0 12px;
+    object-fit: cover;
+  }
+
+  .recipe-section,
+  .preparation-step {
+    break-inside: avoid;
+  }
+
+  .preparation-step img,
+  .recipe-section img {
+    max-height: 6cm;
+    width: auto;
   }
 }

@@ -6,27 +6,13 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="googlebot" content="noindex, nofollow">
     <title>Recetario familiar</title>
+    <meta name="theme-color" content="#fbf7ed">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23f3ead8%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2742%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%237c432c%27%3ER%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/sorpresa.css">
   </head>
   <body>
-    <div class="auth-screen" id="auth-screen">
-      <section class="auth-panel" aria-labelledby="auth-title">
-        <p class="eyebrow">Recetario familiar</p>
-        <h1 id="auth-title">La cocina de casa</h1>
-        <p class="auth-copy">Acceso familiar</p>
-
-        <form class="auth-form" id="auth-form">
-          <label for="password-input">Contraseña</label>
-          <div class="password-row">
-            <input id="password-input" name="password" type="password" autocomplete="current-password" required>
-            <button type="submit">Entrar</button>
-          </div>
-          <p class="auth-error" id="auth-error" role="alert" hidden>Contraseña incorrecta.</p>
-        </form>
-      </section>
-    </div>
-
-    <div class="app-shell" id="app" hidden aria-hidden="true">
+    <div class="app-shell" id="app">
       <header class="site-header">
         <div class="header-inner">
           <a class="brand" href="#listado" aria-label="Volver al listado de recetas">
@@ -39,7 +25,6 @@
           <div class="header-actions">
             <a class="ghost-button" href="#menu-semanal">Menú</a>
             <a class="ghost-button" href="admin.html">Editar</a>
-            <button class="ghost-button" id="lock-button" type="button">Bloquear</button>
           </div>
         </div>
       </header>
@@ -158,7 +143,7 @@
       </main>
     </div>
 
-    <script src="assets/js/auth.js" defer></script>
     <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/sorpresa.js" defer></script>
   </body>
 </html>
