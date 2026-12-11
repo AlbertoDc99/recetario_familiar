@@ -2,7 +2,8 @@
   "use strict";
 
   // Guía rápida de novedades: unas pocas tarjetas que explican qué hay de nuevo.
-  // Sale una sola vez (justo después de la felicitación si es el cumpleaños).
+  // Sale una sola vez (después de la felicitación si es el cumpleaños) y se puede abrir
+  // cuando se quiera con el botón ✨ de la cabecera, el enlace del pie o «Ver novedades».
   // Para volver a mostrarla a todo el mundo, sube el número de VERSION.
   const VERSION = "2026-12";
   const SEEN_KEY = "recetario_novedades_vistas";
@@ -11,28 +12,33 @@
     {
       icon: "✨",
       title: "La web estrena look",
-      text: "Mismas recetas de siempre, con colores más cálidos, fotos más grandes y etiquetas por categoría. Todo está donde estaba, y ahora se entra directamente, sin contraseña.",
+      text: "Colores más cálidos, fotos más grandes y entrada sin contraseña. Todo sigue en su sitio.",
+      tone: "sun",
     },
     {
       icon: "✏️",
       title: "Ahora puedes editar tú",
-      text: "Con «+ Receta» añades una receta nueva, y con «✏️ Editar receta» corriges cualquiera. Se guarda y se publica con un solo botón, sin mandar archivos a nadie.",
+      text: "Añade recetas con «+ Receta» y corrige cualquiera con «✏️ Editar receta». Un solo botón guarda y publica.",
+      tone: "berry",
       target: ".header-actions a[href^='admin.html#nueva']",
     },
     {
       icon: "📷",
       title: "Fotos y favoritas",
-      text: "Añade fotos desde el móvil: se reducen solas. Y marca con la ⭐ tus recetas favoritas para encontrarlas enseguida desde «Mostrar».",
+      text: "Sube fotos desde el móvil y marca tus recetas favoritas con la ⭐.",
+      tone: "sea",
     },
     {
       icon: "👩‍🍳",
       title: "Más cómodo en la cocina",
-      text: "«Modo cocina» agranda la letra y deja tachar los pasos según avanzas. Cada receta se imprime limpia, y el botón ↑ te devuelve arriba en las listas largas.",
+      text: "Modo cocina con letra grande y pasos que se tachan. Cada receta se imprime limpia.",
+      tone: "clay",
     },
   ];
 
   let root = null;
   let index = 0;
+  let touchStartX = null;
 
   function wasSeen() {
     try {
@@ -59,15 +65,19 @@
     element.innerHTML = `
       <div class="tour-ring" aria-hidden="true"></div>
       <section class="tour-card">
-        <button class="tour-skip" type="button">Saltar</button>
-        <div class="tour-icon" aria-hidden="true"></div>
-        <p class="tour-step"></p>
-        <h2 class="tour-title" id="tour-title"></h2>
-        <p class="tour-text"></p>
-        <div class="tour-dots" aria-hidden="true">${SLIDES.map(() => "<span></span>").join("")}</div>
-        <div class="tour-actions">
-          <button class="ghost-button tour-prev" type="button">Atrás</button>
-          <button class="primary-button tour-next" type="button">Siguiente</button>
+        <div class="tour-hero">
+          <button class="tour-skip" type="button">Saltar</button>
+          <div class="tour-icon" aria-hidden="true"></div>
+        </div>
+        <div class="tour-body">
+          <p class="tour-step"></p>
+          <h2 class="tour-title" id="tour-title"></h2>
+          <p class="tour-text"></p>
+          <div class="tour-dots" aria-hidden="true">${SLIDES.map(() => "<span></span>").join("")}</div>
+          <div class="tour-actions">
+            <button class="tour-prev" type="button">Atrás</button>
+            <button class="tour-next" type="button">Siguiente</button>
+          </div>
         </div>
       </section>
     `;
@@ -95,6 +105,7 @@
   function render() {
     const slide = SLIDES[index];
     const card = root.querySelector(".tour-card");
+    card.dataset.tone = slide.tone;
     card.classList.remove("is-changing");
     void card.offsetWidth; // reinicia la animación
     card.classList.add("is-changing");
@@ -133,6 +144,28 @@
     }
   }
 
+  function onTouchStart(event) {
+    touchStartX = event.touches[0].clientX;
+  }
+
+  // Deslizar el dedo a izquierda/derecha cambia de tarjeta.
+  function onTouchEnd(event) {
+    if (touchStartX === null) {
+      return;
+    }
+    const delta = event.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(delta) > 50) {
+      go(delta < 0 ? 1 : -1);
+    }
+  }
+
+  function onResize() {
+    if (root) {
+      placeRing(SLIDES[index].target);
+    }
+  }
+
   function close() {
     if (!root) {
       return;
@@ -147,12 +180,6 @@
     window.setTimeout(() => closing.remove(), 350);
   }
 
-  function onResize() {
-    if (root) {
-      placeRing(SLIDES[index].target);
-    }
-  }
-
   function open() {
     if (root) {
       return;
@@ -164,6 +191,8 @@
     root.querySelector(".tour-next").addEventListener("click", () => go(1));
     root.querySelector(".tour-prev").addEventListener("click", () => go(-1));
     root.querySelector(".tour-skip").addEventListener("click", close);
+    root.addEventListener("touchstart", onTouchStart, { passive: true });
+    root.addEventListener("touchend", onTouchEnd, { passive: true });
     document.addEventListener("keydown", onKeydown);
     window.addEventListener("resize", onResize);
     render();
@@ -187,10 +216,14 @@
       }
     });
 
-    // Si hoy sale la felicitación, la guía aparece cuando se cierre; si no, enseguida.
-    if (window.RecetarioSorpresa?.pending) {
-      window.addEventListener("recetario:sorpresa-cerrada", () => window.setTimeout(maybeOpen, 700));
-    } else {
+    // Al cerrar la felicitación: con «Ver novedades» se abre siempre; con cualquier otra salida,
+    // solo si todavía no se había visto.
+    window.addEventListener("recetario:sorpresa-cerrada", (event) => {
+      window.setTimeout(event.detail?.openGuide ? open : maybeOpen, 450);
+    });
+
+    // Si hoy no sale la felicitación, la guía sale sola (una vez) un momento después de cargar.
+    if (!window.RecetarioSorpresa?.pending) {
       window.setTimeout(maybeOpen, 900);
     }
   });

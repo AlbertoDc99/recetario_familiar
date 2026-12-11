@@ -271,7 +271,7 @@ python tools/extract_recipes.py --no-images
 
 ## Sorpresa de cumpleaños
 
-`assets/js/sorpresa.js` + `assets/css/sorpresa.css` muestran una felicitación con confeti, globos y la foto `assets/img/sorpresa.jpg` cada **11 de diciembre** (cada vez que se abre la web ese día). Ese día aparece además un botón 🎉 en la cabecera para volver a verla.
+`assets/js/sorpresa.js` + `assets/css/sorpresa.css` muestran una felicitación con confeti, globos y la foto `assets/img/sorpresa.jpg` cada **11 de diciembre**, sola hasta 3 veces por dispositivo y año (`MAX_AUTO_SHOWS`). Ese día aparece además un botón 🎉 en la cabecera para volver a verla cuando se quiera. La felicitación termina con el botón «Ver novedades», que abre la guía de 4 tarjetas (`assets/js/novedades.js`); esa guía también se abre con el botón ✨ de la cabecera o el enlace del pie.
 
 - Para verla cuando quieras: añade `?sorpresa` a la dirección (`index.html?sorpresa`).
 - Para cambiar la fecha: `BIRTHDAY_MONTH` y `BIRTHDAY_DAY` al inicio de `sorpresa.js` (el mes empieza en 0).

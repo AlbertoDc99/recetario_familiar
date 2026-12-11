@@ -225,7 +225,10 @@
           <figcaption>Con todo nuestro cariño</figcaption>
         </figure>
         <p class="surprise-message">Gracias por cada receta, por cada comida en familia y por hacer de casa el mejor sitio del mundo. Te queremos mucho.</p>
-        <button class="surprise-close" type="button">Entrar al recetario</button>
+        <div class="surprise-actions">
+          <button class="surprise-news" type="button">Ver novedades <span aria-hidden="true">✨</span></button>
+          <button class="surprise-skip" type="button">Ir directamente al recetario</button>
+        </div>
       </div>
     `;
     return element;
@@ -233,11 +236,11 @@
 
   function onKeydown(event) {
     if (event.key === "Escape") {
-      closeSurprise();
+      closeSurprise(false);
     }
   }
 
-  function closeSurprise() {
+  function closeSurprise(openGuide = false) {
     if (!overlay) {
       return;
     }
@@ -249,7 +252,7 @@
     confetti.rainRate = 0;
     burst(window.innerWidth / 2, window.innerHeight * 0.55, 160, Math.PI * 2, -Math.PI / 2, 16);
     window.setTimeout(() => closing.remove(), 650);
-    window.dispatchEvent(new CustomEvent("recetario:sorpresa-cerrada"));
+    window.dispatchEvent(new CustomEvent("recetario:sorpresa-cerrada", { detail: { openGuide } }));
   }
 
   function showSurprise() {
@@ -261,19 +264,24 @@
     document.body.classList.add("surprise-open");
     document.addEventListener("keydown", onKeydown);
 
-    const closeButton = overlay.querySelector(".surprise-close");
-    closeButton.addEventListener("click", closeSurprise);
+    const newsButton = overlay.querySelector(".surprise-news");
+    newsButton.addEventListener("click", () => closeSurprise(true));
+    overlay.querySelector(".surprise-skip").addEventListener("click", () => closeSurprise(false));
     // Tocar en cualquier parte lanza un poco más de confeti.
     overlay.addEventListener("pointerdown", (event) => {
-      if (event.target.closest(".surprise-close")) {
+      if (event.target.closest(".surprise-actions")) {
         return;
       }
       burst(event.clientX, event.clientY, 60, Math.PI * 2, -Math.PI / 2, 10);
     });
 
+    const shown = overlay;
     window.requestAnimationFrame(() => {
+      if (!overlay || overlay !== shown) {
+        return;
+      }
       overlay.classList.add("is-visible");
-      closeButton.focus({ preventScroll: true });
+      newsButton.focus({ preventScroll: true });
     });
     celebrate();
   }

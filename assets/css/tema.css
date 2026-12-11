@@ -599,8 +599,8 @@ body.tour-open {
   display: grid;
   place-items: center;
   padding: 18px;
-  background: rgba(45, 37, 28, 0.58);
-  backdrop-filter: blur(5px);
+  background: rgba(45, 37, 28, 0.6);
+  backdrop-filter: blur(6px);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -619,7 +619,7 @@ body.tour-open {
   position: fixed;
   display: none;
   border-radius: 999px;
-  box-shadow: 0 0 0 9999px rgba(45, 37, 28, 0.62), 0 0 0 3px var(--gold), 0 0 22px 6px rgba(224, 165, 38, 0.75);
+  box-shadow: 0 0 0 9999px rgba(45, 37, 28, 0.64), 0 0 0 3px var(--gold), 0 0 22px 6px rgba(224, 165, 38, 0.75);
   pointer-events: none;
   animation: tour-pulse 1.6s ease-in-out infinite;
 }
@@ -629,67 +629,92 @@ body.tour-open {
 }
 
 .tour-card {
+  --tone-a: #f6cf5f;
+  --tone-b: #e0793a;
   position: relative;
-  width: min(100%, 420px);
-  padding: 34px 28px 24px;
-  border: 1px solid rgba(255, 253, 248, 0.7);
-  border-radius: 24px;
-  background: linear-gradient(165deg, #fffdf8, #fbf0dc);
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+  width: min(100%, 410px);
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fffdf8;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
   text-align: center;
 }
+
+.tour-card[data-tone="sun"] { --tone-a: #f6cf5f; --tone-b: #e0793a; }
+.tour-card[data-tone="berry"] { --tone-a: #e0668a; --tone-b: #8e5fb0; }
+.tour-card[data-tone="sea"] { --tone-a: #4fa5b0; --tone-b: #66724a; }
+.tour-card[data-tone="clay"] { --tone-a: #d98152; --tone-b: #7c432c; }
 
 .tour-card.is-changing {
   animation: tour-in 0.38s cubic-bezier(0.2, 1.1, 0.4, 1);
 }
 
-.tour-skip {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 6px 8px;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-decoration: underline;
+.tour-hero {
+  position: relative;
+  height: 128px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 18% 120%, rgba(255, 255, 255, 0.35), transparent 45%),
+    radial-gradient(circle at 88% -10%, rgba(255, 255, 255, 0.3), transparent 40%),
+    linear-gradient(135deg, var(--tone-a), var(--tone-b));
 }
 
 .tour-icon {
   width: 84px;
   height: 84px;
-  margin: 0 auto 12px;
   display: grid;
   place-items: center;
+  margin-bottom: -42px;
+  border: 5px solid #fffdf8;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #f6dfc4);
-  box-shadow: 0 10px 24px rgba(124, 67, 44, 0.2);
-  font-size: 2.6rem;
+  background: #fff;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+  font-size: 2.5rem;
+  transform: translateY(21px);
+}
+
+.tour-skip {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
+  color: #fff;
+  padding: 6px 14px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.tour-body {
+  padding: 56px 26px 24px;
 }
 
 .tour-step {
   margin: 0 0 6px;
-  color: var(--mustard);
+  color: var(--tone-b);
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .tour-title {
-  margin: 0 0 10px;
-  color: var(--clay-dark);
-  font-size: 1.6rem;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 1.55rem;
   line-height: 1.15;
 }
 
 .tour-text {
   margin: 0;
-  color: var(--ink);
-  font-size: 1.04rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.45;
 }
 
 .tour-dots {
@@ -708,9 +733,9 @@ body.tour-open {
 }
 
 .tour-dots span.is-active {
-  width: 26px;
+  width: 28px;
   border-radius: 999px;
-  background: var(--clay);
+  background: linear-gradient(90deg, var(--tone-a), var(--tone-b));
 }
 
 .tour-actions {
@@ -719,9 +744,40 @@ body.tour-open {
   gap: 10px;
 }
 
-.tour-actions .primary-button,
-.tour-actions .ghost-button {
-  min-width: 112px;
+.tour-actions button {
+  min-width: 108px;
+  min-height: 50px;
+  border-radius: 999px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.tour-prev {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.tour-next {
+  flex: 1;
+  max-width: 220px;
+  border: 0;
+  background: linear-gradient(120deg, var(--tone-a), var(--tone-b));
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
+}
+
+.tour-next:active,
+.tour-prev:active {
+  transform: scale(0.97);
+}
+
+.tour-actions button:focus-visible,
+.tour-skip:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .site-footer button {
@@ -735,17 +791,58 @@ body.tour-open {
   cursor: pointer;
 }
 
+/* En el móvil la guía sube desde abajo, como una hoja, para llegar bien con el pulgar. */
+@media (max-width: 560px) {
+  .tour {
+    place-items: end center;
+    padding: 0;
+  }
+
+  .tour-card {
+    width: 100%;
+    border-radius: 28px 28px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: tour-sheet 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .tour-card.is-changing {
+    animation: tour-in 0.34s ease;
+  }
+
+  .tour-hero {
+    height: 112px;
+  }
+
+  .tour-body {
+    padding: 54px 22px 22px;
+  }
+
+  .tour-title {
+    font-size: 1.45rem;
+  }
+
+  .tour-actions button {
+    min-height: 54px;
+  }
+}
+
 @keyframes tour-in {
   from { opacity: 0; transform: translateY(14px) scale(0.97); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+@keyframes tour-sheet {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
 @keyframes tour-pulse {
-  50% { box-shadow: 0 0 0 9999px rgba(45, 37, 28, 0.62), 0 0 0 3px var(--gold), 0 0 34px 12px rgba(224, 165, 38, 0.9); }
+  50% { box-shadow: 0 0 0 9999px rgba(45, 37, 28, 0.64), 0 0 0 3px var(--gold), 0 0 34px 12px rgba(224, 165, 38, 0.9); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tour,
+  .tour-card,
   .tour-card.is-changing,
   .tour-ring {
     animation: none;
