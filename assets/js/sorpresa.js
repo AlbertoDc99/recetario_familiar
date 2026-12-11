@@ -1,17 +1,15 @@
 (() => {
   "use strict";
 
-  // Sorpresa de cumpleaños: aparece sola cada 11 de diciembre (una vez al día)
+  // Sorpresa de cumpleaños: aparece sola cada 11 de diciembre (cada vez que se abre la web ese día)
   // y se puede ver cuando se quiera añadiendo ?sorpresa a la dirección de la web.
   const BIRTHDAY_MONTH = 11; // diciembre (los meses empiezan en 0)
   const BIRTHDAY_DAY = 11;
-  const SEEN_KEY = "recetario_sorpresa_vista";
   const PHOTO_SRC = "assets/img/sorpresa.jpg";
   const COLORS = ["#a85f3d", "#e0a526", "#66724a", "#d9577a", "#3f8f9b", "#fffdf8", "#f2c14e", "#8e5fb0"];
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const now = new Date();
-  const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
   const isBirthday = now.getMonth() === BIRTHDAY_MONTH && now.getDate() === BIRTHDAY_DAY;
   const forced = new URLSearchParams(window.location.search).has("sorpresa");
 
@@ -256,22 +254,6 @@
     celebrate();
   }
 
-  function rememberSeen() {
-    try {
-      window.localStorage.setItem(SEEN_KEY, todayKey);
-    } catch (error) {
-      // Sin almacenamiento disponible: se mostrará en cada visita de hoy.
-    }
-  }
-
-  function alreadySeenToday() {
-    try {
-      return window.localStorage.getItem(SEEN_KEY) === todayKey;
-    } catch (error) {
-      return false;
-    }
-  }
-
   function showWhenPhotoReady() {
     // Esperamos a que la foto cargue para que la aparición salga limpia.
     const photo = new Image();
@@ -310,11 +292,6 @@
     if (isBirthday) {
       addReplayButton();
     }
-    if (forced || !alreadySeenToday()) {
-      if (!forced) {
-        rememberSeen();
-      }
-      showWhenPhotoReady();
-    }
+    showWhenPhotoReady();
   });
 })();
