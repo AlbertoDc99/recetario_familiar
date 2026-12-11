@@ -15,6 +15,9 @@
 
   let overlay = null;
 
+  // Para que la guía de novedades sepa que tiene que esperar a que se cierre la felicitación.
+  window.RecetarioSorpresa = { pending: isBirthday || forced };
+
   // ---------- Confeti (canvas propio, sin librerías) ----------
   const confetti = {
     canvas: null,
@@ -225,6 +228,7 @@
     confetti.rainRate = 0;
     burst(window.innerWidth / 2, window.innerHeight * 0.55, 160, Math.PI * 2, -Math.PI / 2, 16);
     window.setTimeout(() => closing.remove(), 650);
+    window.dispatchEvent(new CustomEvent("recetario:sorpresa-cerrada"));
   }
 
   function showSurprise() {
