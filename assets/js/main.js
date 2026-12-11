@@ -378,9 +378,25 @@
     return parts.length ? `Filtro activo: ${parts.join(" · ")}` : "Todas las recetas disponibles.";
   }
 
+  // Muchos títulos vienen en MAYÚSCULAS del Word: se muestran con mayúscula inicial.
+  function displayTitle(title) {
+    const text = String(title || "").trim();
+    const letters = text.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
+    if (letters.length > 3 && text === text.toUpperCase()) {
+      const lower = text.toLowerCase();
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    }
+    return text;
+  }
+
+  function categorySlug(category) {
+    const slug = String(category || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+    return slug || "salado";
+  }
+
   function renderCard(recipe) {
     const preview = compactList(recipe.ingredients).slice(0, 3).join(" · ");
-    const meta = compactList([recipe.category, recipe.subcategory, recipe.type]).map((item) => `<span class="pill">${escapeHtml(item)}</span>`).join("");
+    const meta = compactList([recipe.subcategory, recipe.type]).map((item) => `<span class="pill">${escapeHtml(item)}</span>`).join("");
     const menuCandidate = recipe.menuCandidate ? '<span class="pill routine">Habitual</span>' : "";
     const featured = recipe.featured ? '<span class="pill featured">Destacada</span>' : "";
     const review = recipe.needsReview ? '<span class="pill review">Por revisar</span>' : "";
@@ -388,12 +404,15 @@
     const noImage = hasRealImage(recipe) ? "" : '<span class="pill review">Sin foto</span>';
 
     return `
-      <article class="recipe-card${isFavorite(recipe.id) ? " is-favorite" : ""}">
+      <article class="recipe-card cat-${categorySlug(recipe.category)}${isFavorite(recipe.id) ? " is-favorite" : ""}">
         ${favoriteButton(recipe, "card")}
         <a class="card-link" href="#receta/${encodeURIComponent(recipe.id)}">
+          <div class="card-photo">
             <img class="card-image" src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+            ${recipe.category ? `<span class="card-badge">${escapeHtml(recipe.category)}</span>` : ""}
+          </div>
           <div class="card-body">
-            <h2 class="card-title">${escapeHtml(recipe.title)}</h2>
+            <h2 class="card-title">${escapeHtml(displayTitle(recipe.title))}</h2>
             <div class="card-meta">${menuCandidate}${featured}${meta}${review}${imageReview}${noImage}</div>
             <p class="card-preview">${escapeHtml(preview || recipe.source || "Receta familiar")}</p>
           </div>
@@ -424,7 +443,7 @@
       <a class="daily-card" href="#receta/${encodeURIComponent(recipe.id)}">
         <img src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
         <span>
-          <strong>${escapeHtml(recipe.title)}</strong>
+          <strong>${escapeHtml(displayTitle(recipe.title))}</strong>
           <small>${escapeHtml(compactList([recipe.subcategory, recipe.type]).join(" · "))}</small>
         </span>
       </a>
@@ -488,7 +507,7 @@
         </div>
         <div class="detail-content">
           <p class="detail-kicker">${escapeHtml(compactList([recipe.category, recipe.subcategory, recipe.type]).join(" · "))}</p>
-          <h1>${escapeHtml(recipe.title)}</h1>
+          <h1>${escapeHtml(displayTitle(recipe.title))}</h1>
           <div class="detail-meta">
             ${menuCandidate}
             ${featured}
@@ -651,7 +670,7 @@
 
     if (!values.length) {
       return `
-        <section class="recipe-section">
+        <section class="recipe-section${title === "Ingredientes" ? " ingredient-section" : ""}">
           <h2>${title}</h2>
           <p>${emptyText}</p>
         </section>
@@ -659,7 +678,7 @@
     }
 
     return `
-      <section class="recipe-section">
+      <section class="recipe-section${title === "Ingredientes" ? " ingredient-section" : ""}">
         <h2>${title}</h2>
         <${tag}>
           ${values.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
@@ -742,7 +761,7 @@
     }
 
     return `
-      <a href="#receta/${encodeURIComponent(recipe.id)}">${escapeHtml(recipe.title)}</a>
+      <a href="#receta/${encodeURIComponent(recipe.id)}">${escapeHtml(displayTitle(recipe.title))}</a>
       <span>${escapeHtml(compactList([recipe.type, recipe.menuCandidate ? "Habitual" : "", recipe.featured ? "Destacada" : "", isFavorite(recipe.id) ? "Favorita" : ""]).join(" · "))}</span>
     `;
   }
@@ -976,7 +995,7 @@
     const recipe = result.recipe;
     const missingText = result.missing.length ? result.missing.join(", ") : "No detecto ingredientes importantes que falten.";
     return `
-      <h3><a href="#receta/${encodeURIComponent(recipe.id)}">${escapeHtml(recipe.title)}</a></h3>
+      <h3><a href="#receta/${encodeURIComponent(recipe.id)}">${escapeHtml(displayTitle(recipe.title))}</a></h3>
       <p><strong>Coinciden:</strong> ${escapeHtml(result.matches.join(", "))}</p>
       <p><strong>Quizá faltan:</strong> ${escapeHtml(missingText)}</p>
       <p>${escapeHtml(compactList([recipe.category, recipe.subcategory, recipe.type]).join(" · "))}</p>
