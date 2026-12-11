@@ -4,6 +4,10 @@
   const DATA_URL = "assets/data/recipes.json";
   const PLACEHOLDER_IMAGE = "assets/img/placeholder.jpg";
   const FAVORITES_KEY = "recetario_favorites_v1";
+  const FAVORITES_PATH = "assets/data/favoritos.json";
+  const FAVORITES_DIRTY_KEY = "recetario_favorites_dirty_v1";
+  const FAVORITES_SEEDED_KEY = "recetario_favorites_seeded_v1";
+  const Sync = window.RecetarioSync;
   const QUICK_OPTIONS = ["Todas", "Habituales", "Destacadas", "Favoritas", "Por revisar", "Revisar imagen", "Sin foto"];
   const CATEGORY_ORDER = ["Todas", "Salado", "Dulce", "Tapas"];
   const SUBCATEGORY_ORDER = ["Todas", "Primeros", "Segundos", "Sencillos", "Elaborados", "Tapas", "Sin clasificar"];
@@ -204,6 +208,61 @@
       state.favoriteIds.add(id);
     }
     saveFavorites();
+    scheduleFavoritesPush();
+  }
+
+  // ---- Favoritas sincronizadas entre dispositivos (solo si la publicación automática está activada) ----
+  let favoritesTimer = null;
+
+  function scheduleFavoritesPush() {
+    if (!Sync?.isConnected()) {
+      return;
+    }
+    localStorage.setItem(FAVORITES_DIRTY_KEY, "1");
+    window.clearTimeout(favoritesTimer);
+    favoritesTimer = window.setTimeout(pushFavorites, 2500);
+  }
+
+  async function pushFavorites() {
+    try {
+      await Sync.updateJson(FAVORITES_PATH, () => ({
+        ids: [...state.favoriteIds].sort(),
+        updated: new Date().toISOString(),
+      }), "Actualizar recetas favoritas (desde la web)");
+      localStorage.removeItem(FAVORITES_DIRTY_KEY);
+    } catch (error) {
+      // Se reintenta en la próxima visita; mientras tanto siguen guardadas en este dispositivo.
+    }
+  }
+
+  async function syncFavoritesOnStart() {
+    if (!Sync?.isConnected()) {
+      return;
+    }
+    try {
+      if (localStorage.getItem(FAVORITES_DIRTY_KEY)) {
+        await pushFavorites();
+        return;
+      }
+      const remote = await Sync.readJson(FAVORITES_PATH);
+      const remoteIds = new Set(Array.isArray(remote?.data?.ids) ? remote.data.ids : []);
+      const firstTime = !localStorage.getItem(FAVORITES_SEEDED_KEY);
+      // La primera vez en este dispositivo se unen las favoritas locales con las guardadas; después manda lo guardado.
+      const merged = firstTime ? new Set([...remoteIds, ...state.favoriteIds]) : remoteIds;
+      localStorage.setItem(FAVORITES_SEEDED_KEY, "1");
+      const changedHere = merged.size !== state.favoriteIds.size || [...merged].some((id) => !state.favoriteIds.has(id));
+      state.favoriteIds = merged;
+      saveFavorites();
+      if (changedHere) {
+        applyFilters();
+        route();
+      }
+      if (merged.size !== remoteIds.size || [...merged].some((id) => !remoteIds.has(id))) {
+        await pushFavorites();
+      }
+    } catch (error) {
+      // Sin conexión o sin permiso: se siguen usando las favoritas de este dispositivo.
+    }
   }
 
   function recipePriority(recipe) {
@@ -251,6 +310,7 @@
       renderFilters();
       applyFilters();
       route();
+      syncFavoritesOnStart();
     } catch (error) {
       elements.recipeGrid.innerHTML = `
         <div class="load-error">
@@ -499,6 +559,7 @@
         <button class="back-button" type="button" data-back-to-list>Volver al listado</button>
         ${favoriteButton(recipe, "detail")}
         <button class="ghost-button cooking-toggle" type="button" data-cooking-mode>Modo cocina</button>
+        <a class="ghost-button edit-link" href="admin.html#editar/${encodeURIComponent(recipe.id)}">✏️ Editar receta</a>
       </div>
       <article class="detail-layout">
         <div>

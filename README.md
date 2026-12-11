@@ -161,39 +161,27 @@ Mantén el `id` único. Si cambias un título, no es obligatorio cambiar el `id`
 
 ## Cómo editar recetas sin tocar JSON
 
-Abre:
+Abre `admin.html` (botón «Editar» de la web, «＋ Receta» para una nueva o «✏️ Editar receta» dentro de una receta). Desde ahí puedes:
 
-```text
-admin.html
-```
+- buscar, editar, duplicar y eliminar recetas;
+- cambiar categoría, subcategoría y tipo, ingredientes, pasos y notas;
+- añadir fotos desde el móvil o el ordenador (se reducen solas) y elegir la principal;
+- marcar una receta como habitual, destacada, por revisar o con imagen dudosa;
+- crear recetas nuevas.
 
-Desde ahí puedes:
+### Publicación automática (recomendado)
 
-- buscar una receta;
-- cambiar categoría, subcategoría y tipo;
-- editar ingredientes, pasos y notas;
-- cambiar la ruta de la imagen;
-- editar la galería de imágenes de la receta;
-- marcar una receta como comida habitual para el menú semanal;
-- marcar una receta como destacada;
-- marcar una receta como pendiente de revisar o con imagen dudosa;
-- filtrar por habituales, destacadas, pendientes, revisar imagen o sin foto;
-- crear una receta nueva;
-- descargar el archivo completo `recipes.json` para publicarlo.
+Si el dispositivo tiene activada la publicación automática (ver [docs/conectar-publicacion.md](docs/conectar-publicacion.md)), el botón **Guardar y publicar** guarda el cambio directamente en GitHub y aparece en la web en 1 o 2 minutos. No hace falta descargar nada ni avisar a nadie. Las estrellas de favoritas también se sincronizan entre dispositivos conectados.
 
-El editor guarda un borrador en el navegador para que no se pierda una tanda de cambios si cierras y vuelves a abrir. Aun así, para que los cambios sean permanentes y aparezcan a toda la familia, hay que descargar `recipes.json`, sustituir `assets/data/recipes.json` y publicarlo.
+### Sin publicación automática
 
-El archivo descargado es siempre el JSON general completo del recetario, no solo la receta que se acaba de editar. Por eso se pueden acumular muchas correcciones, habituales y destacadas, descargar una sola vez y publicar todo junto.
-
-Importante: el editor no publica solo. Después de descargar `recipes.json`, sustituye `assets/data/recipes.json` y publica con Git:
+Sin esa activación, los cambios solo se guardan en el navegador. Desde «Más opciones» se puede **descargar una copia** de todas las recetas (`recipes.json`) y publicarla a mano:
 
 ```bash
 git add assets/data/recipes.json assets/img/recetas/
 git commit -m "Actualizar recetas"
 git push
 ```
-
-Si se añade una imagen nueva, copia también la foto real en `assets/img/recetas/`.
 
 En Windows puedes usar el ayudante:
 
@@ -209,11 +197,11 @@ También muestra ingredientes que quizá falten para cada receta sugerida.
 
 ## Favoritas, destacadas y habituales
 
-La estrella de cada receta marca una favorita en ese navegador. Es comodo para cada persona, pero no se publica para toda la familia porque se guarda en `localStorage`.
+La estrella de cada receta marca una favorita. Sin publicación automática se guarda solo en ese navegador (`localStorage`); en los dispositivos con publicación automática se guarda también en `assets/data/favoritos.json` y se sincroniza entre ellos.
 
-Para destacar una receta para todos, abre `admin.html`, marca `Marcar como destacada`, descarga el nuevo `recipes.json` y publicalo. Las recetas destacadas aparecen con una etiqueta y se pueden filtrar desde `Mostrar`.
+Para destacar una receta para todos, abre `admin.html`, marca `Marcar como destacada` y pulsa `Guardar y publicar`. Las recetas destacadas aparecen con una etiqueta y se pueden filtrar desde `Mostrar`.
 
-Para el menú semanal, usa mejor `Comida habitual para menú semanal`. Esa marca se guarda en `recipes.json`, por lo que es más segura para las recetas rutinarias de casa.
+Para el menú semanal, usa mejor `Comida habitual para menú semanal`. Esa marca se guarda en `recipes.json` y la ve toda la familia.
 
 La página principal muestra una zona de `Comidas habituales` para tener a mano las recetas marcadas como habituales.
 

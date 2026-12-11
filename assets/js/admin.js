@@ -2,9 +2,14 @@
   "use strict";
 
   const DATA_URL = "assets/data/recipes.json";
-  const DRAFT_KEY = "recetario_editor_draft_v2";
-  const LEGACY_DRAFT_KEY = "recetario_editor_draft_v1";
+  const DATA_PATH = "assets/data/recipes.json";
+  const CHANGES_KEY = "recetario_editor_changes_v3";
+  const LEGACY_DRAFT_KEY = "recetario_editor_draft_v2";
+  const LEGACY_SESSION_KEY = "recetario_editor_draft_v1";
   const PLACEHOLDER_IMAGE = "assets/img/placeholder.jpg";
+  const IMAGE_DIR = "assets/img/recetas";
+  const MAX_IMAGE_SIDE = 1400;
+  const TEMP_ID = "receta-nueva-sin-guardar";
   const CATEGORIES = ["Salado", "Dulce", "Tapas"];
   const SUBCATEGORIES = ["Primeros", "Segundos", "Sencillos", "Elaborados", "Tapas", "Sin clasificar"];
   const TYPES = [
@@ -43,12 +48,22 @@
     "Sin clasificar",
   ];
 
+  const Sync = window.RecetarioSync;
+
+  // Modelo de datos:
+  //  - base: recetas tal y como están publicadas.
+  //  - changes: lo que se ha cambiado y aún no está publicado (pequeño, se guarda en el navegador).
+  //  - recipes: base + changes (lo que se ve en pantalla).
   const state = {
+    base: [],
+    changes: { upserts: {}, deletes: [] },
     recipes: [],
+    unsaved: null,
     selectedId: "",
-    dirtyCount: 0,
-    draftLoaded: false,
     filter: "all",
+    publishing: false,
+    pendingImages: new Map(), // ruta -> { base64 } (fotos nuevas aún sin subir)
+    previews: new Map(), // ruta -> URL local para verlas antes de que estén publicadas
   };
 
   const el = {};
@@ -58,7 +73,7 @@
   }
 
   function normalize(value) {
-    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return String(value || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   }
 
   function escapeHtml(value) {
@@ -91,31 +106,156 @@
     return all.map((value) => `<option value="${escapeHtml(value)}"${value === active ? " selected" : ""}>${escapeHtml(value)}</option>`).join("");
   }
 
-  async function loadRecipes() {
+  function normalizeRecipe(recipe) {
+    return { ...recipe, needsImageReview: Boolean(recipe.needsImageReview || !recipe.image) };
+  }
+
+  // ---------- Cambios pendientes ----------
+  function applyChanges(list, changes) {
+    const deletes = new Set(changes.deletes);
+    const upserts = changes.upserts;
+    const seen = new Set();
+    const result = [];
+    list.forEach((recipe) => {
+      if (Object.hasOwn(upserts, recipe.id)) {
+        result.push(upserts[recipe.id]);
+        seen.add(recipe.id);
+      } else if (!deletes.has(recipe.id)) {
+        result.push(recipe);
+      }
+    });
+    const created = Object.keys(upserts).filter((id) => !seen.has(id)).reverse().map((id) => upserts[id]);
+    return [...created, ...result];
+  }
+
+  function pendingCount() {
+    return Object.keys(state.changes.upserts).length + state.changes.deletes.length;
+  }
+
+  function isPending(id) {
+    return Object.hasOwn(state.changes.upserts, id);
+  }
+
+  function persistChanges() {
+    try {
+      localStorage.setItem(CHANGES_KEY, JSON.stringify(state.changes));
+    } catch (error) {
+      Sync?.toast("No se pueden guardar los cambios en este navegador (sin espacio).", "error");
+    }
+  }
+
+  function loadStoredChanges() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(CHANGES_KEY) || "null");
+      if (stored && typeof stored.upserts === "object" && Array.isArray(stored.deletes)) {
+        return { upserts: stored.upserts, deletes: stored.deletes };
+      }
+    } catch (error) {
+      // Datos dañados: se ignoran.
+    }
+    return { upserts: {}, deletes: [] };
+  }
+
+  // Quita de los pendientes lo que ya coincide con lo publicado (p. ej. si se publicó desde otro dispositivo).
+  function pruneChanges() {
+    const baseById = new Map(state.base.map((recipe) => [recipe.id, recipe]));
+    Object.keys(state.changes.upserts).forEach((id) => {
+      const published = baseById.get(id);
+      if (published && JSON.stringify(published) === JSON.stringify(state.changes.upserts[id])) {
+        delete state.changes.upserts[id];
+      }
+    });
+    state.changes.deletes = state.changes.deletes.filter((id) => baseById.has(id));
+  }
+
+  // Convierte el borrador antiguo (lista completa de recetas) en la lista de cambios actual.
+  function migrateLegacyDraft() {
+    const raw = localStorage.getItem(LEGACY_DRAFT_KEY) || sessionStorage.getItem(LEGACY_SESSION_KEY);
+    if (!raw) {
+      return;
+    }
+    try {
+      const draft = JSON.parse(raw);
+      const baseById = new Map(state.base.map((recipe) => [recipe.id, recipe]));
+      const draftIds = new Set(draft.map((recipe) => recipe.id));
+      draft.forEach((recipe) => {
+        const normalized = normalizeRecipe(recipe);
+        const published = baseById.get(recipe.id);
+        if (!published || JSON.stringify(published) !== JSON.stringify(normalized)) {
+          state.changes.upserts[recipe.id] = normalized;
+        }
+      });
+      state.base.forEach((recipe) => {
+        if (!draftIds.has(recipe.id) && !state.changes.deletes.includes(recipe.id)) {
+          state.changes.deletes.push(recipe.id);
+        }
+      });
+      persistChanges();
+    } catch (error) {
+      // Borrador ilegible: se descarta.
+    }
+    localStorage.removeItem(LEGACY_DRAFT_KEY);
+    sessionStorage.removeItem(LEGACY_SESSION_KEY);
+  }
+
+  function recompute() {
+    const list = applyChanges(state.base, state.changes);
+    state.recipes = state.unsaved ? [state.unsaved, ...list] : list;
+  }
+
+  // ---------- Carga ----------
+  async function loadPublished() {
+    if (Sync?.isConnected()) {
+      try {
+        const published = await Sync.readJson(DATA_PATH);
+        if (published && Array.isArray(published.data)) {
+          return published.data;
+        }
+      } catch (error) {
+        // Sin acceso a la API: se usa la copia publicada en la web.
+      }
+    }
     const response = await fetch(DATA_URL, { cache: "no-store" });
-    const recipes = await response.json();
-    const draft = localStorage.getItem(DRAFT_KEY) || sessionStorage.getItem(LEGACY_DRAFT_KEY);
-    state.draftLoaded = Boolean(draft);
-    state.recipes = (draft ? JSON.parse(draft) : recipes).map((recipe) => ({
-      ...recipe,
-      needsImageReview: Boolean(recipe.needsImageReview || !recipe.image),
-    }));
+    if (!response.ok) {
+      throw new Error("No se pudo leer el recetario.");
+    }
+    return response.json();
+  }
+
+  async function loadRecipes() {
+    state.base = (await loadPublished()).map(normalizeRecipe);
+    state.changes = loadStoredChanges();
+    migrateLegacyDraft();
+    pruneChanges();
+    persistChanges();
+    recompute();
     state.selectedId = state.recipes[0]?.id || "";
     renderAll();
+    routeFromHash();
   }
 
-  function persistDraft() {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(state.recipes));
-    state.draftLoaded = true;
-    state.dirtyCount += 1;
-    renderPending();
+  function routeFromHash() {
+    const hash = decodeURIComponent(window.location.hash || "");
+    if (hash === "#nueva") {
+      newRecipe();
+    } else if (hash.startsWith("#editar/")) {
+      const id = hash.slice("#editar/".length);
+      if (state.recipes.some((recipe) => recipe.id === id)) {
+        state.unsaved = null;
+        recompute();
+        state.selectedId = id;
+        renderAll();
+        el.form.scrollIntoView({ block: "start" });
+      }
+    }
   }
 
+  // ---------- Interfaz ----------
   function renderAll() {
     el.editorCount.textContent = `${state.recipes.length} recetas`;
     renderList();
     renderForm();
-    renderPending();
+    renderSync();
   }
 
   function recipeMatches(recipe, query) {
@@ -146,8 +286,10 @@
     el.sidebarStatus.textContent = `${matches.length} recetas en este filtro`;
     el.recipeList.innerHTML = visible.map((recipe) => `
       <button class="admin-recipe-item${recipe.id === state.selectedId ? " active" : ""}" type="button" data-recipe-id="${escapeHtml(recipe.id)}">
-        <strong>${escapeHtml(recipe.title)}</strong>
+        <strong>${escapeHtml(recipe.title || "Receta nueva")}</strong>
         <span>${escapeHtml([
+          recipe === state.unsaved ? "Nueva, sin guardar" : "",
+          isPending(recipe.id) ? "Sin publicar" : "",
           recipe.menuCandidate ? "Habitual" : "",
           recipe.featured ? "Destacada" : "",
           recipe.needsReview ? "Por revisar" : "",
@@ -208,6 +350,9 @@
     if (state.filter === "noImage") {
       return !hasRealImage(recipe);
     }
+    if (state.filter === "unpublished") {
+      return isPending(recipe.id) || recipe === state.unsaved;
+    }
     return true;
   }
 
@@ -217,13 +362,13 @@
       return;
     }
 
-    el.editorTitle.textContent = recipe.title || "Receta sin título";
+    el.editorTitle.textContent = recipe.title || "Receta nueva";
     el.category.innerHTML = optionList(CATEGORIES, recipe.category || "Salado");
     el.subcategory.innerHTML = optionList(SUBCATEGORIES, recipe.subcategory || "Sin clasificar");
     el.type.innerHTML = optionList(TYPES, recipe.type || "Sin clasificar");
 
     setFieldValue("#field-title", recipe.title);
-    setFieldValue("#field-id", recipe.id);
+    setFieldValue("#field-id", recipe.id === TEMP_ID ? "" : recipe.id);
     setFieldValue("#field-time", recipe.time);
     setFieldValue("#field-difficulty", recipe.difficulty);
     setFieldValue("#field-servings", recipe.servings);
@@ -238,7 +383,31 @@
     el.featured.checked = Boolean(recipe.featured);
     el.review.checked = Boolean(recipe.needsReview);
     el.imageReview.checked = Boolean(recipe.needsImageReview);
-    updatePreview(recipe.image);
+    renderPhotos();
+  }
+
+  function srcFor(path) {
+    return state.previews.get(path) || path;
+  }
+
+  function formImages() {
+    const gallery = linesFromTextarea(el.images.value);
+    const main = el.image.value.trim() || gallery[0] || "";
+    return { main, all: [...new Set(compactList([main, ...gallery]))] };
+  }
+
+  function renderPhotos() {
+    const { main, all } = formImages();
+    el.imagePreview.src = main ? srcFor(main) : PLACEHOLDER_IMAGE;
+    el.photoStrip.innerHTML = all.map((path) => `
+      <figure class="photo-thumb${path === main ? " is-main" : ""}">
+        <img src="${escapeHtml(srcFor(path))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+        <figcaption>
+          ${path === main ? "<span>Principal</span>" : `<button type="button" data-photo-main="${escapeHtml(path)}">Hacer principal</button>`}
+          <button type="button" data-photo-remove="${escapeHtml(path)}" aria-label="Quitar esta foto">✕</button>
+        </figcaption>
+      </figure>
+    `).join("");
   }
 
   function linesFromTextarea(value) {
@@ -316,11 +485,9 @@
 
   function formRecipe() {
     const current = selectedRecipe() || {};
-    const title = el.title.value.trim() || "Receta sin título";
-    const id = uniqueSlug(el.id.value.trim() || title, current.id);
-    const galleryImages = linesFromTextarea(el.images.value);
-    const mainImage = el.image.value.trim() || galleryImages[0] || "";
-    const images = [...new Set(compactList([mainImage, ...galleryImages]))];
+    const title = el.title.value.trim();
+    const id = uniqueSlug(el.id.value.trim() || title, current.id === TEMP_ID ? "" : current.id);
+    const { main: mainImage, all: images } = formImages();
     const ingredients = linesFromTextarea(el.ingredients.value);
     const steps = linesFromTextarea(el.steps.value);
     return {
@@ -345,28 +512,42 @@
       menuCandidate: el.menuCandidate.checked,
       featured: el.featured.checked,
       needsReview: el.review.checked,
-      needsImageReview: el.imageReview.checked,
+      needsImageReview: !mainImage || el.imageReview.checked,
     };
   }
 
-  function saveCurrent(event) {
-    event?.preventDefault();
-    const updated = formRecipe();
-    const index = state.recipes.findIndex((recipe) => recipe.id === state.selectedId);
-    if (index >= 0) {
-      state.recipes[index] = updated;
-    } else {
-      state.recipes.unshift(updated);
+  // Guarda la receta del formulario en la lista de cambios. Devuelve false si falta algo.
+  function saveCurrent() {
+    if (!el.title.value.trim()) {
+      Sync?.toast("Ponle un nombre a la receta antes de guardarla.", "error");
+      el.title.focus();
+      return false;
     }
+
+    const previousId = state.selectedId;
+    const updated = normalizeRecipe(formRecipe());
+    const wasNew = state.unsaved && state.unsaved.id === previousId;
+
+    if (updated.id !== previousId && !wasNew) {
+      delete state.changes.upserts[previousId];
+      if (state.base.some((recipe) => recipe.id === previousId) && !state.changes.deletes.includes(previousId)) {
+        state.changes.deletes.push(previousId);
+      }
+    }
+    state.changes.deletes = state.changes.deletes.filter((id) => id !== updated.id);
+    state.changes.upserts[updated.id] = updated;
+    state.unsaved = null;
     state.selectedId = updated.id;
-    persistDraft();
+    persistChanges();
+    recompute();
     renderAll();
+    return true;
   }
 
   function newRecipe() {
-    const recipe = {
-      id: uniqueSlug("Nueva receta"),
-      title: "Nueva receta",
+    state.unsaved = {
+      id: TEMP_ID,
+      title: "",
       category: "Salado",
       subcategory: "Sin clasificar",
       type: "Sin clasificar",
@@ -382,13 +563,14 @@
       source: "Edición manual",
       menuCandidate: false,
       featured: false,
-      needsReview: true,
+      needsReview: false,
       needsImageReview: true,
     };
-    state.recipes.unshift(recipe);
-    state.selectedId = recipe.id;
-    persistDraft();
+    recompute();
+    state.selectedId = state.unsaved.id;
     renderAll();
+    el.form.scrollIntoView({ block: "start" });
+    el.title.focus();
   }
 
   function duplicateRecipe() {
@@ -396,7 +578,7 @@
     if (!recipe) {
       return;
     }
-    const copy = {
+    state.unsaved = {
       ...JSON.parse(JSON.stringify(recipe)),
       id: uniqueSlug(`${recipe.title} copia`),
       title: `${recipe.title} copia`,
@@ -405,14 +587,229 @@
       needsReview: true,
       needsImageReview: true,
     };
-    state.recipes.unshift(copy);
-    state.selectedId = copy.id;
-    persistDraft();
+    recompute();
+    state.selectedId = state.unsaved.id;
     renderAll();
+    el.title.focus();
+  }
+
+  async function deleteRecipe() {
+    const recipe = selectedRecipe();
+    if (!recipe) {
+      return;
+    }
+    const isUnsaved = recipe === state.unsaved;
+    const question = isUnsaved
+      ? "¿Descartar esta receta nueva?"
+      : `¿Eliminar «${recipe.title}»? Desaparecerá de la web para toda la familia.`;
+    if (!window.confirm(question)) {
+      return;
+    }
+
+    if (isUnsaved) {
+      state.unsaved = null;
+    } else {
+      delete state.changes.upserts[recipe.id];
+      if (state.base.some((item) => item.id === recipe.id) && !state.changes.deletes.includes(recipe.id)) {
+        state.changes.deletes.push(recipe.id);
+      }
+      persistChanges();
+    }
+    recompute();
+    state.selectedId = state.recipes[0]?.id || "";
+    renderAll();
+    if (!isUnsaved) {
+      await publish(`Eliminar receta: ${recipe.title}`);
+    }
+  }
+
+  // ---------- Fotos ----------
+  async function resizeImage(file) {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return { base64: window.btoa(binary), url: URL.createObjectURL(blob) };
+  }
+
+  async function handleImageFiles(event) {
+    const files = [...(event.target.files || [])];
+    event.target.value = "";
+    if (!files.length) {
+      return;
+    }
+
+    const stamp = Date.now().toString(36);
+    const baseName = slugify(el.title.value.trim() || el.id.value.trim() || "receta");
+    const paths = [];
+    for (const [index, file] of files.entries()) {
+      try {
+        const image = await resizeImage(file);
+        const path = `${IMAGE_DIR}/${baseName}-${stamp}${index + 1}.jpg`;
+        state.pendingImages.set(path, { base64: image.base64 });
+        state.previews.set(path, image.url);
+        paths.push(path);
+      } catch (error) {
+        Sync?.toast(`No se pudo leer la foto «${file.name}».`, "error");
+      }
+    }
+    if (!paths.length) {
+      return;
+    }
+
+    const gallery = linesFromTextarea(el.images.value);
+    if (!el.image.value.trim()) {
+      el.image.value = paths[0];
+    }
+    el.images.value = [...new Set([...gallery, ...paths])].join("\n");
+    renderPhotos();
+    if (!Sync?.isConnected()) {
+      Sync?.toast("Las fotos se publican cuando la publicación automática está activada.", "error");
+    }
+  }
+
+  function handlePhotoClick(event) {
+    const makeMain = event.target.closest("[data-photo-main]");
+    const remove = event.target.closest("[data-photo-remove]");
+    if (makeMain) {
+      el.image.value = makeMain.dataset.photoMain;
+    } else if (remove) {
+      const path = remove.dataset.photoRemove;
+      const rest = formImages().all.filter((item) => item !== path);
+      if (el.image.value.trim() === path) {
+        el.image.value = rest[0] || "";
+      }
+      el.images.value = rest.join("\n");
+      state.pendingImages.delete(path);
+    } else {
+      return;
+    }
+    renderPhotos();
+  }
+
+  // ---------- Publicar ----------
+  function describeChanges() {
+    const titles = Object.values(state.changes.upserts).map((recipe) => recipe.title).filter(Boolean);
+    const removed = state.changes.deletes.length;
+    const parts = [];
+    if (titles.length) {
+      parts.push(`Actualizar ${titles.slice(0, 3).join(", ")}${titles.length > 3 ? ` y ${titles.length - 3} más` : ""}`);
+    }
+    if (removed) {
+      parts.push(`eliminar ${removed} receta${removed === 1 ? "" : "s"}`);
+    }
+    return `${parts.join("; ") || "Actualizar recetas"} (desde la web)`;
+  }
+
+  function usedImagePaths() {
+    const used = new Set();
+    Object.values(state.changes.upserts).forEach((recipe) => {
+      imageList(recipe).forEach((path) => used.add(path));
+      (recipe.preparation || []).forEach((block) => block.src && used.add(block.src));
+    });
+    return used;
+  }
+
+  async function publish(customMessage) {
+    if (state.publishing) {
+      return false;
+    }
+    if (!Sync?.isConnected()) {
+      renderSync();
+      Sync?.toast("Guardado en este navegador. Falta activar la publicación automática (lo hace Alberto una vez).", "error");
+      return false;
+    }
+    if (!pendingCount() && !state.pendingImages.size) {
+      Sync.toast("No hay nada nuevo que publicar.");
+      return true;
+    }
+
+    state.publishing = true;
+    renderSync();
+    const snapshot = JSON.parse(JSON.stringify(state.changes));
+    const message = customMessage ? `${customMessage} (desde la web)` : describeChanges();
+
+    try {
+      const used = usedImagePaths();
+      for (const [path, image] of [...state.pendingImages]) {
+        if (used.has(path)) {
+          await Sync.putBinary(path, image.base64, "Añadir foto de receta (desde la web)");
+        }
+        state.pendingImages.delete(path);
+      }
+
+      const result = await Sync.updateJson(DATA_PATH, (remote) => applyChanges(Array.isArray(remote) ? remote : [], snapshot), message);
+      state.base = result.data.map(normalizeRecipe);
+      // Quita solo lo que se acaba de publicar (por si se guardó algo más mientras tanto).
+      Object.keys(snapshot.upserts).forEach((id) => {
+        if (JSON.stringify(state.changes.upserts[id]) === JSON.stringify(snapshot.upserts[id])) {
+          delete state.changes.upserts[id];
+        }
+      });
+      state.changes.deletes = state.changes.deletes.filter((id) => !snapshot.deletes.includes(id));
+      persistChanges();
+      recompute();
+      state.publishing = false;
+      renderAll();
+      Sync.toast("✅ Publicado. En 1 o 2 minutos lo verá toda la familia en la web.");
+      return true;
+    } catch (error) {
+      state.publishing = false;
+      renderSync();
+      if (error.status === 401 || error.status === 403) {
+        Sync.toast("La conexión con GitHub ha caducado. Pídele a Alberto un enlace nuevo; tus cambios siguen guardados.", "error");
+      } else if (error.status) {
+        Sync.toast(`GitHub no ha aceptado el cambio (${error.status}). Tus cambios siguen guardados; prueba otra vez en un momento.`, "error");
+      } else {
+        Sync.toast("No hay conexión a internet. Tus cambios siguen guardados; pulsa «Publicar ahora» cuando vuelva.", "error");
+      }
+      return false;
+    }
+  }
+
+  function renderSync() {
+    const connected = Boolean(Sync?.isConnected());
+    const count = pendingCount();
+    const photos = state.pendingImages.size;
+    let text;
+
+    if (state.publishing) {
+      text = "⏳ Publicando… no cierres la página.";
+    } else if (connected && (count || photos)) {
+      text = `⚠️ Hay ${count === 1 ? "1 cambio" : `${count} cambios`} guardados en este navegador que todavía no están publicados.`;
+    } else if (connected) {
+      text = "✅ Publicación automática activada: al pulsar «Guardar y publicar», tu cambio llega a la web en 1 o 2 minutos.";
+    } else {
+      text = "⚠️ La publicación automática no está activada en este dispositivo: los cambios solo se guardan aquí.";
+    }
+
+    el.syncStatus.textContent = text;
+    el.syncPanel.classList.toggle("is-warning", !connected || Boolean(count));
+    el.publishNow.hidden = !(connected && (count || photos)) || state.publishing;
+    el.syncConnect.hidden = connected;
+    el.disconnectButton.hidden = !connected;
+    el.saveButton.disabled = state.publishing;
+    el.saveButton.textContent = connected ? "Guardar y publicar" : "Guardar cambio";
+    el.pendingCount.hidden = !count;
+    el.pendingCount.textContent = count === 1 ? "1 sin publicar" : `${count} sin publicar`;
+    el.editorHelper.textContent = connected
+      ? "Se guarda y se publica en un solo paso. Lo que cambies aquí lo verá toda la familia."
+      : "Sin publicación automática, los cambios quedan en este navegador. Puedes descargar una copia desde «Más opciones».";
   }
 
   function exportJson() {
-    saveCurrent();
     const blob = new Blob([JSON.stringify(state.recipes, null, 2) + "\n"], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -422,49 +819,57 @@
     URL.revokeObjectURL(url);
   }
 
-  async function discardDraft() {
-    if (!window.confirm("¿Descartar el borrador guardado en este navegador y volver al JSON publicado?")) {
+  async function discardChanges() {
+    if (!pendingCount() && !state.unsaved) {
+      Sync?.toast("No hay cambios sin publicar.");
       return;
     }
-
-    localStorage.removeItem(DRAFT_KEY);
-    sessionStorage.removeItem(LEGACY_DRAFT_KEY);
-    state.dirtyCount = 0;
-    state.draftLoaded = false;
-    const response = await fetch(DATA_URL, { cache: "no-store" });
-    state.recipes = await response.json();
+    if (!window.confirm("¿Descartar los cambios que todavía no están publicados y volver a lo que hay en la web?")) {
+      return;
+    }
+    state.changes = { upserts: {}, deletes: [] };
+    state.unsaved = null;
+    state.pendingImages.clear();
+    persistChanges();
+    recompute();
     state.selectedId = state.recipes[0]?.id || "";
     renderAll();
   }
 
-  function updatePreview(path) {
-    el.imagePreview.src = path && path.trim() ? path : PLACEHOLDER_IMAGE;
-  }
-
-  function handleImageFile(event) {
-    const file = event.target.files?.[0];
-    if (!file) {
+  async function onSubmit(event) {
+    event.preventDefault();
+    if (state.publishing || !saveCurrent()) {
       return;
     }
-    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const id = el.id.value.trim() || uniqueSlug(el.title.value || "receta");
-    el.image.value = `assets/img/recetas/${id}.${extension}`;
-    if (!el.images.value.trim()) {
-      el.images.value = el.image.value;
+    if (Sync?.isConnected()) {
+      await publish();
+    } else {
+      Sync?.toast("Guardado en este navegador (aún sin publicar).");
     }
-    el.imagePreview.src = URL.createObjectURL(file);
   }
 
-  function renderPending() {
-    if (state.draftLoaded && state.dirtyCount === 0) {
-      el.pendingCount.textContent = "Borrador local cargado";
-      el.editorHelper.textContent = "Hay un borrador guardado en este navegador. Descarga el archivo para publicarlo o descártalo para volver al JSON publicado.";
-      return;
+  async function onConnect(event) {
+    event.preventDefault();
+    const token = el.syncToken.value;
+    try {
+      await Sync.connect(token);
+      el.syncToken.value = "";
+      Sync.toast("✅ Publicación automática activada.");
+    } catch (error) {
+      Sync.toast(error.message, "error");
     }
-    el.pendingCount.textContent = state.dirtyCount === 1 ? "1 cambio pendiente" : `${state.dirtyCount} cambios pendientes`;
-    el.editorHelper.textContent = state.dirtyCount
-      ? "Cuando termines la tanda, descarga el archivo para Alberto. Incluye todas las recetas, habituales, destacadas y correcciones."
-      : "Los cambios quedan en este navegador hasta descargar el archivo y publicarlo.";
+  }
+
+  function selectRecipe(id) {
+    if (state.unsaved && id !== state.unsaved.id) {
+      if (!window.confirm("La receta nueva todavía no está guardada. ¿Descartarla?")) {
+        return;
+      }
+      state.unsaved = null;
+      recompute();
+    }
+    state.selectedId = id;
+    renderAll();
   }
 
   function bindEvents() {
@@ -475,23 +880,35 @@
     });
     el.recipeList.addEventListener("click", (event) => {
       const button = event.target.closest("[data-recipe-id]");
-      if (!button) {
-        return;
+      if (button) {
+        selectRecipe(button.dataset.recipeId);
       }
-      state.selectedId = button.dataset.recipeId;
-      renderAll();
     });
-    el.form.addEventListener("submit", saveCurrent);
+    el.form.addEventListener("submit", onSubmit);
     el.newButton.addEventListener("click", newRecipe);
     el.duplicateButton.addEventListener("click", duplicateRecipe);
+    el.deleteButton.addEventListener("click", deleteRecipe);
     el.exportButton.addEventListener("click", exportJson);
-    el.discardDraftButton.addEventListener("click", discardDraft);
-    el.image.addEventListener("input", () => updatePreview(el.image.value));
-    el.imageFile.addEventListener("change", handleImageFile);
+    el.discardDraftButton.addEventListener("click", discardChanges);
+    el.publishNow.addEventListener("click", () => publish());
+    el.syncForm.addEventListener("submit", onConnect);
+    el.disconnectButton.addEventListener("click", () => {
+      if (window.confirm("¿Desactivar la publicación automática en este dispositivo?")) {
+        Sync.disconnect();
+      }
+    });
+    el.image.addEventListener("input", renderPhotos);
+    el.images.addEventListener("input", renderPhotos);
+    el.imageFile.addEventListener("change", handleImageFiles);
+    el.photoStrip.addEventListener("click", handlePhotoClick);
     el.title.addEventListener("blur", () => {
-      if (!el.id.value.trim()) {
+      if (!el.id.value.trim() && el.title.value.trim()) {
         el.id.value = uniqueSlug(el.title.value);
       }
+    });
+    window.addEventListener("hashchange", routeFromHash);
+    ["recetario:sync-connected", "recetario:sync-disconnected", "recetario:sync-expired"].forEach((name) => {
+      window.addEventListener(name, renderSync);
     });
   }
 
@@ -506,8 +923,17 @@
     el.form = qs("#recipe-form");
     el.newButton = qs("#new-recipe-button");
     el.duplicateButton = qs("#duplicate-button");
+    el.deleteButton = qs("#delete-button");
     el.exportButton = qs("#export-button");
     el.discardDraftButton = qs("#discard-draft-button");
+    el.disconnectButton = qs("#disconnect-button");
+    el.saveButton = qs("#save-button");
+    el.syncPanel = qs("#sync-panel");
+    el.syncStatus = qs("#sync-status");
+    el.publishNow = qs("#publish-now-button");
+    el.syncConnect = qs("#sync-connect");
+    el.syncForm = qs("#sync-form");
+    el.syncToken = qs("#sync-token");
     el.title = qs("#field-title");
     el.id = qs("#field-id");
     el.category = qs("#field-category");
@@ -520,6 +946,7 @@
     el.images = qs("#field-images");
     el.imageFile = qs("#field-image-file");
     el.imagePreview = qs("#image-preview");
+    el.photoStrip = qs("#photo-strip");
     el.ingredients = qs("#field-ingredients");
     el.steps = qs("#field-steps");
     el.notes = qs("#field-notes");
@@ -535,6 +962,7 @@
   function start() {
     cacheElements();
     bindEvents();
+    renderSync();
     loadRecipes().catch(() => {
       qs(".admin-editor").innerHTML = '<div class="load-error">No se han podido cargar las recetas.</div>';
     });
