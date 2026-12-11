@@ -193,9 +193,8 @@
     element.innerHTML = `
       <div class="surprise-balloons" aria-hidden="true">${balloons}</div>
       <div class="surprise-stage">
-        <p class="surprise-kicker">Hoy es un día muy especial</p>
-        <h2 class="surprise-title" id="surprise-title" aria-label="¡Feliz cumpleaños!">
-          <span aria-hidden="true">${titleLetters("¡Feliz cumpleaños!")}</span>
+        <h2 class="surprise-title" id="surprise-title" aria-label="¡Feliz cumpleaños mamá!">
+          <span aria-hidden="true">${titleLetters("¡Feliz cumpleaños mamá!")}</span>
         </h2>
         <figure class="surprise-photo">
           <img src="${PHOTO_SRC}" alt="Toda la familia felicitando con una tarta de chocolate decorada con lacasitos">
