@@ -1,10 +1,11 @@
 (() => {
   "use strict";
 
-  // Sorpresa de cumpleaños: aparece sola cada 11 de diciembre (cada vez que se abre la web ese día)
-  // y se puede ver cuando se quiera añadiendo ?sorpresa a la dirección de la web.
+  // Sorpresa de cumpleaños: aparece sola cada 11 de diciembre, hasta MAX_AUTO_SHOWS veces por dispositivo
+  // y año. Después sigue el botón 🎉 de la cabecera (ese día), y también se puede ver con ?sorpresa.
   const BIRTHDAY_MONTH = 11; // diciembre (los meses empiezan en 0)
   const BIRTHDAY_DAY = 11;
+  const MAX_AUTO_SHOWS = 3;
   const PHOTO_SRC = "assets/img/sorpresa.jpg";
   const COLORS = ["#a85f3d", "#e0a526", "#66724a", "#d9577a", "#3f8f9b", "#fffdf8", "#f2c14e", "#8e5fb0"];
 
@@ -13,10 +14,30 @@
   const isBirthday = now.getMonth() === BIRTHDAY_MONTH && now.getDate() === BIRTHDAY_DAY;
   const forced = new URLSearchParams(window.location.search).has("sorpresa");
 
+  const COUNT_KEY = `recetario_sorpresa_veces_${now.getFullYear()}`;
+
+  function autoShowsSoFar() {
+    try {
+      return Number.parseInt(window.localStorage.getItem(COUNT_KEY) || "0", 10) || 0;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  function countAutoShow() {
+    try {
+      window.localStorage.setItem(COUNT_KEY, String(autoShowsSoFar() + 1));
+    } catch (error) {
+      // Sin almacenamiento no se puede contar: saldrá siempre ese día.
+    }
+  }
+
+  const autoShow = isBirthday && autoShowsSoFar() < MAX_AUTO_SHOWS;
+
   let overlay = null;
 
   // Para que la guía de novedades sepa que tiene que esperar a que se cierre la felicitación.
-  window.RecetarioSorpresa = { pending: isBirthday || forced };
+  window.RecetarioSorpresa = { pending: autoShow || forced };
 
   // ---------- Confeti (canvas propio, sin librerías) ----------
   const confetti = {
@@ -295,6 +316,11 @@
     if (isBirthday) {
       addReplayButton();
     }
-    showWhenPhotoReady();
+    if (forced || autoShow) {
+      if (!forced) {
+        countAutoShow();
+      }
+      showWhenPhotoReady();
+    }
   });
 })();

@@ -545,6 +545,22 @@ body {
     padding-inline: 10px;
     font-size: 0.86rem;
   }
+
+  /* En pantallas pequeñas "Editar" va en el pie, para que quepan todos los botones. */
+  .header-actions a[href="admin.html"] {
+    display: none;
+  }
+}
+
+.guide-button,
+.party-button {
+  min-width: 42px;
+  padding-inline: 10px;
+}
+
+.site-footer a {
+  color: var(--clay-dark);
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -183,7 +183,6 @@
     document.addEventListener("click", (event) => {
       if (event.target.closest("[data-open-novedades]")) {
         event.preventDefault();
-        window.scrollTo({ top: 0, behavior: "auto" });
         open();
       }
     });
