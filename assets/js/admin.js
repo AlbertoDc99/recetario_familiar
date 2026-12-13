@@ -773,6 +773,9 @@
       Object.keys(snapshot.upserts).forEach((id) => {
         if (JSON.stringify(state.changes.upserts[id]) === JSON.stringify(snapshot.upserts[id])) {
           delete state.changes.upserts[id];
+        } else if (state.changes.upserts[id]) {
+          // Se volvió a guardar mientras subía: lo recién publicado pasa a ser el punto de partida.
+          state.changes.bases[id] = snapshot.upserts[id];
         }
       });
       state.changes.deletes = state.changes.deletes.filter((id) => !snapshot.deletes.includes(id));
