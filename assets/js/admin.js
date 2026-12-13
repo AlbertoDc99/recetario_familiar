@@ -9,6 +9,8 @@
   const MAX_IMAGE_SIDE = 1400;
   const TEMP_ID = "receta-nueva-sin-guardar";
   const Formato = window.RecetarioFormato;
+  const Cambios = window.RecetarioCambios;
+  const Fotos = window.RecetarioFotos;
   const CATEGORIES = ["Salado", "Dulce", "Tapas"];
   const SUBCATEGORIES = ["Primeros", "Segundos", "Sencillos", "Elaborados", "Tapas", "Sin clasificar"];
   const TYPES = [
@@ -55,7 +57,7 @@
   //  - recipes: base + changes (lo que se ve en pantalla).
   const state = {
     base: [],
-    changes: { upserts: {}, deletes: [] },
+    changes: { upserts: {}, deletes: [], bases: {} },
     recipes: [],
     unsaved: null,
     selectedId: "",
@@ -110,23 +112,6 @@
   }
 
   // ---------- Cambios pendientes ----------
-  function applyChanges(list, changes) {
-    const deletes = new Set(changes.deletes);
-    const upserts = changes.upserts;
-    const seen = new Set();
-    const result = [];
-    list.forEach((recipe) => {
-      if (Object.hasOwn(upserts, recipe.id)) {
-        result.push(upserts[recipe.id]);
-        seen.add(recipe.id);
-      } else if (!deletes.has(recipe.id)) {
-        result.push(recipe);
-      }
-    });
-    const created = Object.keys(upserts).filter((id) => !seen.has(id)).reverse().map((id) => upserts[id]);
-    return [...created, ...result];
-  }
-
   function pendingCount() {
     return Object.keys(state.changes.upserts).length + state.changes.deletes.length;
   }
@@ -135,11 +120,13 @@
     return Object.hasOwn(state.changes.upserts, id);
   }
 
+  // Devuelve false si el navegador no ha podido guardar (sin espacio, modo privado…).
   function persistChanges() {
     try {
       localStorage.setItem(CHANGES_KEY, JSON.stringify(state.changes));
+      return true;
     } catch (error) {
-      Sync?.toast("No se pueden guardar los cambios en este navegador (sin espacio).", "error");
+      return false;
     }
   }
 
@@ -147,12 +134,19 @@
     try {
       const stored = JSON.parse(localStorage.getItem(CHANGES_KEY) || "null");
       if (stored && typeof stored.upserts === "object" && Array.isArray(stored.deletes)) {
-        return { upserts: stored.upserts, deletes: stored.deletes };
+        return { upserts: stored.upserts, deletes: stored.deletes, bases: stored.bases || {} };
       }
     } catch (error) {
       // Datos dañados: se ignoran.
     }
-    return { upserts: {}, deletes: [] };
+    return { upserts: {}, deletes: [], bases: {} };
+  }
+
+  // Apunta cómo estaba publicada la receta la primera vez que se toca, para no pisar cambios ajenos.
+  function rememberBase(id) {
+    if (!Object.hasOwn(state.changes.bases, id)) {
+      state.changes.bases[id] = state.base.find((recipe) => recipe.id === id) || null;
+    }
   }
 
   // Quita de los pendientes lo que ya coincide con lo publicado (p. ej. si se publicó desde otro dispositivo).
@@ -160,15 +154,24 @@
     const baseById = new Map(state.base.map((recipe) => [recipe.id, recipe]));
     Object.keys(state.changes.upserts).forEach((id) => {
       const published = baseById.get(id);
-      if (published && JSON.stringify(published) === JSON.stringify(state.changes.upserts[id])) {
+      if (published && Cambios.mismaReceta(published, state.changes.upserts[id])) {
         delete state.changes.upserts[id];
       }
     });
     state.changes.deletes = state.changes.deletes.filter((id) => baseById.has(id));
+    forgetBases();
+  }
+
+  function forgetBases() {
+    Object.keys(state.changes.bases).forEach((id) => {
+      if (!state.changes.upserts[id] && !state.changes.deletes.includes(id)) {
+        delete state.changes.bases[id];
+      }
+    });
   }
 
   function recompute() {
-    const list = applyChanges(state.base, state.changes);
+    const list = Cambios.aplicar(state.base, state.changes).lista;
     state.recipes = state.unsaved ? [state.unsaved, ...list] : list;
   }
 
@@ -194,6 +197,10 @@
   async function loadRecipes() {
     state.base = (await loadPublished()).map(normalizeRecipe);
     state.changes = loadStoredChanges();
+    for (const [path, base64] of await Fotos.todas()) {
+      state.pendingImages.set(path, { base64 });
+      state.previews.set(path, `data:image/jpeg;base64,${base64}`);
+    }
     pruneChanges();
     persistChanges();
     recompute();
@@ -205,10 +212,12 @@
   function routeFromHash() {
     const hash = decodeURIComponent(window.location.hash || "");
     if (hash === "#nueva") {
-      newRecipe();
+      if (confirmDiscard()) {
+        newRecipe();
+      }
     } else if (hash.startsWith("#editar/")) {
       const id = hash.slice("#editar/".length);
-      if (state.recipes.some((recipe) => recipe.id === id)) {
+      if (state.recipes.some((recipe) => recipe.id === id) && confirmDiscard()) {
         state.unsaved = null;
         recompute();
         state.selectedId = id;
@@ -351,6 +360,20 @@
     el.review.checked = Boolean(recipe.needsReview);
     el.imageReview.checked = Boolean(recipe.needsImageReview);
     renderPhotos();
+    state.rendered = { ingredients: el.ingredients.value, steps: el.steps.value };
+    state.dirty = false;
+  }
+
+  // Antes de cambiar de receta: no perder lo que se haya escrito sin guardar.
+  function confirmDiscard() {
+    if (!state.dirty) {
+      return true;
+    }
+    const ok = window.confirm("Hay cambios sin guardar en esta receta. ¿Descartarlos?");
+    if (ok) {
+      state.dirty = false;
+    }
+    return ok;
   }
 
   // Cada desplegable ofrece solo lo que encaja con el anterior. Un valor antiguo que no encaje
@@ -410,48 +433,18 @@
     return value.split(/[,;\n]+/).map((tag) => tag.trim()).filter(Boolean);
   }
 
-  function syncPreparation(preparation, steps) {
-    if (!Array.isArray(preparation) || !preparation.length) {
-      return [];
-    }
-
-    const nextSteps = compactList(steps);
-    let stepIndex = 0;
-    const nextPreparation = [];
-
-    preparation.forEach((block) => {
-      if (!block || typeof block !== "object") {
-        return;
-      }
-      if (block.type === "image" && block.src) {
-        nextPreparation.push({ type: "image", src: String(block.src).trim() });
-        return;
-      }
-      if (block.type === "heading" && block.text) {
-        nextPreparation.push({ type: "heading", text: String(block.text).trim() });
-        return;
-      }
-      if (block.type === "step" && stepIndex < nextSteps.length) {
-        nextPreparation.push({ type: "step", text: nextSteps[stepIndex] });
-        stepIndex += 1;
-      }
-    });
-
-    while (stepIndex < nextSteps.length) {
-      nextPreparation.push({ type: "step", text: nextSteps[stepIndex] });
-      stepIndex += 1;
-    }
-
-    return nextPreparation;
-  }
-
   function formRecipe() {
     const current = selectedRecipe() || {};
     const title = el.title.value.trim();
     const id = uniqueSlug(el.id.value.trim() || title, current.id === TEMP_ID ? "" : current.id);
     const { main: mainImage, all: images } = formImages();
-    const { ingredients, ingredientSections } = Formato.textoAIngredientes(el.ingredients.value);
-    const steps = Formato.limpiarLineas(linesFromTextarea(el.steps.value));
+    // Lo que no se ha tocado se conserva tal cual estaba.
+    const keepIngredients = state.rendered && el.ingredients.value === state.rendered.ingredients;
+    const { ingredients, ingredientSections } = keepIngredients
+      ? { ingredients: current.ingredients || [], ingredientSections: current.ingredientSections || [] }
+      : Formato.textoAIngredientes(el.ingredients.value);
+    const keepSteps = state.rendered && el.steps.value === state.rendered.steps;
+    const steps = keepSteps ? current.steps || [] : Formato.limpiarLineas(linesFromTextarea(el.steps.value));
     return {
       ...current,
       id,
@@ -467,7 +460,7 @@
       ingredients,
       ingredientSections,
       steps,
-      preparation: syncPreparation(current.preparation, steps),
+      preparation: keepSteps ? current.preparation || [] : Cambios.ajustarPreparacion(current.preparation, steps),
       notes: el.notes.value.trim(),
       tags: tagsFromInput(el.tags.value),
       source: el.source.value.trim() || "Edición manual",
@@ -489,24 +482,32 @@
     const previousId = state.selectedId;
     const updated = normalizeRecipe(formRecipe());
     const wasNew = state.unsaved && state.unsaved.id === previousId;
+    const before = JSON.stringify(state.changes);
 
     if (updated.id !== previousId && !wasNew) {
       delete state.changes.upserts[previousId];
       if (state.base.some((recipe) => recipe.id === previousId) && !state.changes.deletes.includes(previousId)) {
+        rememberBase(previousId);
         state.changes.deletes.push(previousId);
       }
     }
+    rememberBase(updated.id);
     state.changes.deletes = state.changes.deletes.filter((id) => id !== updated.id);
     state.changes.upserts[updated.id] = updated;
+    if (!persistChanges()) {
+      state.changes = JSON.parse(before);
+      Sync?.toast("No se ha podido guardar en este navegador. No cierres la página y avisa a Alberto.", "error");
+      return false;
+    }
     state.unsaved = null;
     state.selectedId = updated.id;
-    persistChanges();
     recompute();
     renderAll();
     return true;
   }
 
   function newRecipe() {
+    state.dirty = false;
     state.unsaved = {
       id: TEMP_ID,
       title: "",
@@ -537,7 +538,7 @@
 
   function duplicateRecipe() {
     const recipe = selectedRecipe();
-    if (!recipe) {
+    if (!recipe || !confirmDiscard()) {
       return;
     }
     state.unsaved = {
@@ -573,6 +574,7 @@
     } else {
       delete state.changes.upserts[recipe.id];
       if (state.base.some((item) => item.id === recipe.id) && !state.changes.deletes.includes(recipe.id)) {
+        rememberBase(recipe.id);
         state.changes.deletes.push(recipe.id);
       }
       persistChanges();
@@ -613,7 +615,10 @@
       return;
     }
 
+    const recipeId = state.selectedId;
     const stamp = Date.now().toString(36);
+    el.saveButton.disabled = true;
+    Sync?.toast("Preparando las fotos…");
     const baseName = slugify(el.title.value.trim() || el.id.value.trim() || "receta");
     const paths = [];
     for (const [index, file] of files.entries()) {
@@ -622,14 +627,21 @@
         const path = `${IMAGE_DIR}/${baseName}-${stamp}${index + 1}.jpg`;
         state.pendingImages.set(path, { base64: image.base64 });
         state.previews.set(path, image.url);
+        await Fotos.guardar(path, image.base64);
         paths.push(path);
       } catch (error) {
         Sync?.toast(`No se pudo leer la foto «${file.name}».`, "error");
       }
     }
+    el.saveButton.disabled = state.publishing;
     if (!paths.length) {
       return;
     }
+    if (state.selectedId !== recipeId) {
+      Sync?.toast("Las fotos no se han añadido porque cambiaste de receta. Vuelve a ella y añádelas.", "error");
+      return;
+    }
+    state.dirty = true;
 
     const gallery = linesFromTextarea(el.images.value);
     if (!el.image.value.trim()) {
@@ -654,10 +666,10 @@
         el.image.value = rest[0] || "";
       }
       el.images.value = rest.join("\n");
-      state.pendingImages.delete(path);
     } else {
       return;
     }
+    state.dirty = true;
     renderPhotos();
   }
 
@@ -715,7 +727,7 @@
       Sync?.toast("Guardado en este navegador. Falta activar la publicación automática (lo hace Alberto una vez).", "error");
       return false;
     }
-    if (!pendingCount() && !state.pendingImages.size) {
+    if (!pendingCount()) {
       Sync.toast("No hay nada nuevo que publicar.");
       return true;
     }
@@ -727,6 +739,7 @@
     state.publishing = true;
     renderSync();
     const snapshot = JSON.parse(JSON.stringify(state.changes));
+    let notices = [];
     const message = customMessage ? `${customMessage} (desde la web)` : describeChanges();
 
     try {
@@ -734,8 +747,9 @@
       for (const [path, image] of [...state.pendingImages]) {
         if (used.has(path)) {
           await Sync.putBinary(path, image.base64, "Añadir foto de receta (desde la web)");
+          state.pendingImages.delete(path);
+          await Fotos.borrar(path);
         }
-        state.pendingImages.delete(path);
       }
 
       const result = await Sync.updateJson(DATA_PATH, (remote) => {
@@ -743,7 +757,9 @@
         if (!Array.isArray(remote) || !remote.length) {
           throw new Error("El recetario publicado no se ha podido leer.");
         }
-        return applyChanges(remote, snapshot);
+        const merged = Cambios.aplicar(remote, snapshot);
+        notices = merged.avisos;
+        return merged.lista;
       }, message);
       state.base = result.data.map(normalizeRecipe);
       // Quita solo lo que se acaba de publicar (por si se guardó algo más mientras tanto).
@@ -753,11 +769,18 @@
         }
       });
       state.changes.deletes = state.changes.deletes.filter((id) => !snapshot.deletes.includes(id));
+      forgetBases();
       persistChanges();
       recompute();
       state.publishing = false;
-      renderAll();
-      Sync.toast("✅ Publicado. En 1 o 2 minutos lo verá toda la familia en la web.");
+      // Si mientras tanto se ha seguido escribiendo, no se toca el formulario.
+      if (state.dirty) {
+        renderList();
+        renderSync();
+      } else {
+        renderAll();
+      }
+      Sync.toast(["✅ Publicado. En unos minutos lo verá toda la familia en la web.", ...notices].join(" "));
       return true;
     } catch (error) {
       state.publishing = false;
@@ -774,14 +797,15 @@
   }
 
   function renderSync() {
-    const connected = Boolean(Sync?.isConnected());
+    const connected = Boolean(Sync?.isConnected()) && !state.expired;
     const count = pendingCount();
-    const photos = state.pendingImages.size;
     let text;
 
     if (state.publishing) {
       text = "⏳ Publicando… no cierres la página.";
-    } else if (connected && (count || photos)) {
+    } else if (state.expired) {
+      text = "⚠️ La llave de publicación ha caducado o ya no vale. Pide a Alberto un enlace nuevo; tus cambios siguen guardados.";
+    } else if (connected && count) {
       text = `⚠️ Hay ${count === 1 ? "1 cambio" : `${count} cambios`} guardados en este navegador que todavía no están publicados.`;
     } else if (connected) {
       text = "✅ Publicación automática activada: al pulsar «Guardar y publicar», tu cambio llega a la web en 1 o 2 minutos.";
@@ -791,7 +815,7 @@
 
     el.syncStatus.textContent = text;
     el.syncPanel.classList.toggle("is-warning", !connected || Boolean(count));
-    el.publishNow.hidden = !(connected && (count || photos)) || state.publishing;
+    el.publishNow.hidden = !(connected && count) || state.publishing;
     el.syncConnect.hidden = connected;
     el.disconnectButton.hidden = !connected;
     el.saveButton.disabled = state.publishing;
@@ -821,8 +845,12 @@
     if (!window.confirm("¿Descartar los cambios que todavía no están publicados y volver a lo que hay en la web?")) {
       return;
     }
-    state.changes = { upserts: {}, deletes: [] };
+    state.changes = { upserts: {}, deletes: [], bases: {} };
     state.unsaved = null;
+    state.dirty = false;
+    for (const path of state.pendingImages.keys()) {
+      await Fotos.borrar(path);
+    }
     state.pendingImages.clear();
     persistChanges();
     recompute();
@@ -855,15 +883,26 @@
   }
 
   function selectRecipe(id) {
+    if (id === state.selectedId) {
+      el.form.scrollIntoView({ block: "start" });
+      return;
+    }
     if (state.unsaved && id !== state.unsaved.id) {
       if (!window.confirm("La receta nueva todavía no está guardada. ¿Descartarla?")) {
         return;
       }
       state.unsaved = null;
+      state.dirty = false;
       recompute();
+    } else if (!confirmDiscard()) {
+      return;
     }
     state.selectedId = id;
     renderAll();
+    // En el móvil el formulario queda debajo de la lista: hay que bajar hasta él.
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      el.form.scrollIntoView({ block: "start" });
+    }
   }
 
   function bindEvents() {
@@ -879,6 +918,24 @@
       }
     });
     el.form.addEventListener("submit", onSubmit);
+    ["input", "change"].forEach((name) => el.form.addEventListener(name, () => {
+      state.dirty = true;
+    }));
+    window.addEventListener("beforeunload", (event) => {
+      if (state.dirty) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    });
+    // Si se guarda algo en otra pestaña, esta se entera.
+    window.addEventListener("storage", (event) => {
+      if (event.key === CHANGES_KEY) {
+        state.changes = loadStoredChanges();
+        recompute();
+        renderList();
+        renderSync();
+      }
+    });
     el.newButton.addEventListener("click", newRecipe);
     el.duplicateButton.addEventListener("click", duplicateRecipe);
     el.deleteButton.addEventListener("click", deleteRecipe);
@@ -904,7 +961,10 @@
     });
     window.addEventListener("hashchange", routeFromHash);
     ["recetario:sync-connected", "recetario:sync-disconnected", "recetario:sync-expired"].forEach((name) => {
-      window.addEventListener(name, renderSync);
+      window.addEventListener(name, () => {
+        state.expired = name === "recetario:sync-expired";
+        renderSync();
+      });
     });
   }
 

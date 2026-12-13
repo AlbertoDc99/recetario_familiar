@@ -132,7 +132,8 @@
     try {
       return await putFile(path, base64, message);
     } catch (error) {
-      if (error.status === 422) {
+      // 422: ya hay un archivo con ese nombre. Solo vale si de verdad está subido.
+      if (error.status === 422 && (await getMeta(path))) {
         return { sha: "" };
       }
       throw error;
