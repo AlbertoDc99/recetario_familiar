@@ -7,7 +7,7 @@ const { DATOS, leerRecetas, leer, huella, aFicha, pasos } = require("./comun");
 const { validar } = require("./validar");
 
 const huellas = leer("huellas.json");
-const propuestas = new Map(process.argv.slice(2).flatMap(leer).map((p) => [p.id, p]));
+const propuestas = new Map(process.argv.slice(2).flatMap(leer).filter((p) => !p.sinCambios).map((p) => [p.id, p]));
 const saltadas = [];
 let aplicadas = 0;
 

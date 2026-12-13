@@ -63,9 +63,9 @@ if (require.main === module) {
   const resultado = {};
   for (const p of leer(propuesta)) {
     const o = originales.get(p.id);
-    resultado[p.id] = o ? validar(o, p) : { graves: ["id desconocido"], avisos: [] };
     originales.delete(p.id);
-    if (p.sinCambios) delete resultado[p.id];
+    if (p.sinCambios) continue;
+    resultado[p.id] = o ? validar(o, p) : { graves: ["id desconocido"], avisos: [] };
   }
   for (const id of originales.keys()) resultado[id] = { graves: ["sin propuesta"], avisos: [] };
   escribir(propuesta.replace(/([^/\\]+)$/, "validacion-$1"), resultado);
