@@ -1443,6 +1443,8 @@
           card.outerHTML = renderCard(recipe);
         } else {
           habitual.outerHTML = habitualButton(recipe, "detail");
+          // La lista (ahora oculta) también tiene que enterarse.
+          applyFilters();
         }
         renderDailyRecipes();
         return;
