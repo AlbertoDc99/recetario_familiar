@@ -1,13 +1,14 @@
 "use strict";
 // Aplica a recipes.json las propuestas revisadas y aprobadas.
-// Uso: node herramientas/revision/aplicar.js final-A.json final-B.json
+// Uso: node herramientas/revision/aplicar.js final-todo.json [--prueba]   (con --prueba no escribe nada)
 // Se salta las recetas editadas desde que se prepararon y las que tienen fallos graves.
 const fs = require("fs");
 const { DATOS, leerRecetas, leer, huella, aFicha, pasos } = require("./comun");
 const { validar } = require("./validar");
 
-const huellas = leer("huellas.json");
-const propuestas = new Map(process.argv.slice(2).flatMap(leer).filter((p) => !p.sinCambios).map((p) => [p.id, p]));
+const huellas = { ...leer("huellas.json"), ...leer("todo/huellas.json") };
+const prueba = process.argv.includes("--prueba");
+const propuestas = new Map(process.argv.slice(2).filter((a) => a !== "--prueba").flatMap(leer).filter((p) => !p.sinCambios).map((p) => [p.id, p]));
 const saltadas = [];
 let aplicadas = 0;
 
@@ -37,6 +38,6 @@ const recetas = leerRecetas().map((receta) => {
   };
 });
 
-fs.writeFileSync(DATOS, `${JSON.stringify(recetas, null, 2)}\n`);
-console.log(`Aplicadas ${aplicadas}. Saltadas ${saltadas.length}.`);
+if (!prueba) fs.writeFileSync(DATOS, `${JSON.stringify(recetas, null, 2)}\n`);
+console.log(`${prueba ? "(prueba) " : ""}Aplicadas ${aplicadas}. Saltadas ${saltadas.length}.`);
 saltadas.forEach((s) => console.log(" -", s));
