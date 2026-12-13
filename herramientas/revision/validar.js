@@ -68,7 +68,7 @@ if (require.main === module) {
     if (p.sinCambios) delete resultado[p.id];
   }
   for (const id of originales.keys()) resultado[id] = { graves: ["sin propuesta"], avisos: [] };
-  escribir(`validacion-${propuesta.replace(/\.json$/, "")}.json`, resultado);
+  escribir(propuesta.replace(/([^/\\]+)$/, "validacion-$1"), resultado);
   for (const [id, r] of Object.entries(resultado)) {
     console.log(r.graves.length ? "✗" : r.avisos.length ? "·" : "✓", id, [...r.graves, ...r.avisos].join(" | "));
   }
