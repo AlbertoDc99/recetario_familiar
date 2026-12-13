@@ -4452,6 +4452,7 @@
       "Nata montada (Opcional)"
     ],
     "steps": [
+      "Preparar los moldes en los que verteremos el flan de café. Deben ser aptos para horno, ya que los hornearemos al baño maría. Preparamos también una fuente amplia, que se pueda medio llenar de agua. Ponemos el horno a 200ºC.",
       "Se caramelizan los moldes para flanes con caramelo.",
       "Batir los huevos, el azúcar y el soluble. Añadir la leche templada y mezclar. Verter la mezcla sobre los moldes, y colocarlos sobre la bandeja para el baño maría, llenándola de agua hasta un poco más de la mitad de los moldes.",
       "Meter en el horno la fuente con el agua y los moldes unos 50-55 minutos, que queden bien cuajados. Comprobar siempre que por dentro están bien hechos antes de sacarlos. Sacar la bandeja, sacar los moldes y dejar enfriar a temperatura ambiente. Después se meten en la nevera hasta que estén bien fríos."
@@ -6568,7 +6569,8 @@
       "Mezclar poco a poco y con movimientos lentos y envolventes la mezcla de zumo y yema con la nata. Luego hacer lo mismo añadiéndolo a las claras.",
       "Repartir la mezcla sobre los moldes y llevar al frigorífico de un día a otro.",
       "Quitar el papel sulfurizado de los moldes. Con la ayuda de un cuchillo fino y bien afilado, desmoldar las porciones de tarta. Colocar las en una rejilla y espolvorear por toda la superficie, y con la ayuda de un colador, el cacao.",
-      "Decorar los platos donde se vaya a servir con un poco de chocolate líquido y colocar las porciones encima. Servir."
+      "Decorar los platos donde se vaya a servir con un poco de chocolate líquido y colocar las porciones encima. Servir.",
+      "Preparar 6 aros de emplatar de forma cuadrada. Forrar la base con papel sulfurizado, sujetándola a los aros con papel adhesivo. Engrasar el interior."
     ],
     "notes": "",
     "tags": [
@@ -6697,6 +6699,10 @@
       {
         "type": "step",
         "text": "Decorar los platos donde se vaya a servir con un poco de chocolate líquido y colocar las porciones encima. Servir."
+      },
+      {
+        "type": "step",
+        "text": "Preparar 6 aros de emplatar de forma cuadrada. Forrar la base con papel sulfurizado, sujetándola a los aros con papel adhesivo. Engrasar el interior."
       }
     ]
   },
@@ -10719,6 +10725,7 @@
       "Se pone el papel vegetal con la pintura hacia abajo sobre una bandeja de horno.",
       "La crema se mete en una manga pastelera y se van haciendo círculos en espiral desde dentro hacia fuera.",
       "Se precalienta el horno a 200º, introducimos las dos bandejas y se baja la temperatura hasta 130º. Se mantienen durante una hora así, pasado este tiempo se cambian las bandejas, la de abajo arriba y al revés y se mantienen entre 30 y 60 minutos más. Tocamos el merengue y si está blando se mete un poco más así hasta que esté duro. Una vez que esté duro se apaga el horno y se mantienen en el horno.",
+      "Para el relleno y la cobertura se pone en un cazo la nata para montar: justo cuando vaya a romper a hervir se añade el chocolate negro y se mezcla muy bien hasta que estén bien integrados los dos ingredientes.",
       "En un bol tenemos los 20 grs de mantequilla derretida y echamos un tercio del chocolate. éste será para la cobertura. Echamos una cucharada de agua y mezclamos bien. El resto lo dejamos enfriar durante un par de horas en la nevera.",
       "Pasadas las dos horas de la nevera batimos las 3 claras a punto de nieve y añadimos dos cucharadas de azúcar glas. Sacamos la ganache del frigorífico. Se bate un poco y se le van añadiendo las claras a punto de nieve con movimientos envolventes con una espátula.",
       "Se pone uno de los círculos de merengue con la parte plana hacia abajo. Se cubre bien con la mousse de chocolate.",
@@ -10786,6 +10793,10 @@
       {
         "type": "step",
         "text": "Se precalienta el horno a 200º, introducimos las dos bandejas y se baja la temperatura hasta 130º. Se mantienen durante una hora así, pasado este tiempo se cambian las bandejas, la de abajo arriba y al revés y se mantienen entre 30 y 60 minutos más. Tocamos el merengue y si está blando se mete un poco más así hasta que esté duro. Una vez que esté duro se apaga el horno y se mantienen en el horno."
+      },
+      {
+        "type": "step",
+        "text": "Para el relleno y la cobertura se pone en un cazo la nata para montar: justo cuando vaya a romper a hervir se añade el chocolate negro y se mezcla muy bien hasta que estén bien integrados los dos ingredientes."
       },
       {
         "type": "step",
@@ -12778,7 +12789,9 @@
       "Mantequilla para molde"
     ],
     "steps": [
-      "Montamos el merengue francés e incorporamos al relleno. Precalentamos horno a 230º. Ponemos mantequilla en el aro. Pero para asegurar que luego se despegue bien, forramos con papel de horno. Rellenamos el molde con su base. Cocer la tarta 10 minutos. Sacar la tarta y enfriar a temperatura ambiente."
+      "Montamos el merengue francés e incorporamos al relleno. Precalentamos horno a 230º. Ponemos mantequilla en el aro. Pero para asegurar que luego se despegue bien, forramos con papel de horno. Rellenamos el molde con su base. Cocer la tarta 10 minutos. Sacar la tarta y enfriar a temperatura ambiente.",
+      "Para la masa: mezclar todos los ingredientes en la batidora con la pala y trabajar hasta obtener una masa homogénea. Con el rodillo estiramos bien y ponemos el aro de 22 cm de diámetro sobre papel de horno o hoja de silicona. Retiramos posible exceso. Cocemos a horno precalentado a 180º con aire, durante 10 minutos. Dejamos enfriar a temperatura ambiente.",
+      "Para el relleno: disolver el almidón de maíz con la leche fría. Reservar. Por otro lado, ponemos a calentar la otra leche, la nata, la sal y 90 gr de azúcar. Una vez hervido ponemos el queso crema y dejamos que se disuelva. Una vez el queso está disuelto, añadimos la papilla de leche fría y almidón. Cuajamos la mezcla removiendo con la varilla. Retiramos del fuego y añadimos mantequilla. Reservamos."
     ],
     "notes": "",
     "tags": [
@@ -14348,6 +14361,7 @@
     ],
     "steps": [
       "Precalentar el horno a 200º.",
+      "Preparar la masa, colocar en el molde y hornear 10 min. en blanco (colocar encima papel de hornear y algo de peso para que no suba, por ej. garbanzos, judías, etc.) Pasado este tiempo, quitar el peso y el papel que lo cubría y dejar hornear 5 min. más.",
       "Bajar la temperatura del horno a 140º.",
       "Para la mousse, fundir el chocolate con la mantequilla y dejar enfriar.",
       "Separar las yemas de las claras. Montar las yemas con los 150 g. de azúcar. Añadir el chocolate removiendo suavemente.",
@@ -17895,6 +17909,7 @@
       "Para preparar las albóndigas: Pon en un cuenco la carne picada. En el vaso de la Thermomix ® pon los dientes de ajo, media cebolla, el perejil y el pan. Mezcla 20 segundos en velocidad",
       "Vuelca sobre la carne.",
       "Sin lavar el vaso, incorporar los huevos, la leche y las especias y mezcla 10 segundos, en velocidad",
+      "Para la salsa: Sin enjuagar el vaso, añadir el aceite, la cebolla, el ajo, el tomate, y el pimiento rojo y verde en trozos grandes, y trocear en 6 segundos en velocidad 4 . Sofríe 10 minutos, temperatura varoma o 120º, velocidad 1, sin poner el cubilete.",
       "Añadir esta mezcla también al bol de la carne y mezcla con las manos o con un tenedor. Deja reposar unos minutos -15 minutos- para que tome cuerpo antes de dar forma redondita a la carne para las albóndigas. Haz albóndigas y colócalas en el recipiente Varoma. Reserva.",
       "Cuando acabe el tiempo, añade el agua, el vino, la sal y la pimienta y programa 30 minutos, Varoma, giro a la izquierda y velocidad cuchara, y coloca el recipiente Varoma -con las albóndigas- en su posición sobre la tapa.",
       "Una vez terminado el tiempo, abre el recipiente Varoma con cuidado y comprueba si las albóndigas están listas. Colócalas en una fuente y vierta la salsa por encima, deja reposar unos minutos mientras mezclas bien con la salsa. Listo."
@@ -18781,6 +18796,7 @@
       "Mientras haz la tortilla francesa: con sal y pimienta, en una sartén caliente con un poco de aceite en la base. Vuelta y vuelta cuando se cuaje el huevo y tortilla lista para cortar en trocitos. Reserva cortadita junto con el jamón york.",
       "Pon las zanahorias reservadas, los guisantes y las gambas -si no las haces en la sartén- dentro del cestillo. Introduce el cestillo en el vaso y programa, 15 minutos, temperatura Varoma, velocidad 3.",
       "Retira el cestillo y vuelca las verduras y las gambas sobre el arroz, añade el jamón, el huevo revuelto o la tortilla francesa cortadita y mezcla con el arroz. Rectifica el punto de sal.",
+      "Para la salsa Agridulce: Pon todos los ingredientes en el vaso, y programa 5 minutos, Varoma, velocidad 2. Sirve la salsa a parte y cada uno se que ponga la cantidad que quiera.",
       "Para el Arroz, podéis programar antes 7 minutos, 100ºC velocidad 2 para calentar el agua y que el arroz os quede en su punto. A mi tal cual la receta me queda perfecto."
     ],
     "notes": "",
@@ -26565,7 +26581,7 @@
       "Cuece los espaguetis en 3 litros de agua hirviendo con 30 gramos de sal y una hojita de laurel hasta que estén “al dente”.",
       "Sirve los espaguetis con la salsa de mejillones y acompáñalos con un poco de queso parmesano rallado."
     ],
-    "notes": "",
+    "notes": "Nota: Si los quieres “a la diabla”, añade una guindilla al rehogar la cebolla.",
     "tags": [
       "Salado",
       "Segundos",
@@ -27477,7 +27493,7 @@
       "Para alrededor de medio kilo, más o menos un vaso de leche y un trozo de pan no muy grande y un huevo. Admite muchas especias, en crudo tiene que quedar más bien fuertecito porque luego pierde algo de sabor.",
       "Se pone en el mármol pan rallado y se va haciendo pelotitas con la carne y se hace filetes con el pan rallado. Se pueden dejar ahí un rato para que se resequen un poco si se han quedado algo líquidos."
     ],
-    "notes": "",
+    "notes": "NOTA: Puedes aprovechar a hacer más cantidad y dejarlos congelados. Distribúyelos en una bandeja y guárdalos en el congelador. Una vez congelados, guárdalos en una bolsa.",
     "tags": [
       "Salado",
       "Segundos",
@@ -28479,6 +28495,7 @@
       "Llenar una cazuela o cazo grande con agua y calentarla a fuego medio-alto hasta que esté a punto de ebullición (unos 80 ºC). Mantenerla a esa temperatura. Introducir boca abajo un plato, para que los huevos no tengan contacto con el fondo.",
       "Cascar un huevo en un cuenco y colocarlo sobre una espumadera o colador para descartar la parte más acuosa de la clara.",
       "Verter suavemente el huevo dentro del agua. Dejar cocer entre 3 y 4 minutos. Sacarlo con cuidado de no romperlo a un plato cubierto con papel absorbente. Hacer lo mismo con el otro huevo.",
+      "Para la salsa: echar en un cazo la yema de huevo, el limón, el agua y la sal. Batir con unas varillas.",
       "Poner el cazo a fuego bajo y agregar un trozo pequeño de mantequilla. En cuanto empiece a disolverse, remover con las varillas y añadir el resto de la mantequilla.",
       "Seguir batiendo, con cuidado de no subir la temperatura del fuego y vigilando que no se cree vapor.",
       "Aparte el cazo del calor de vez en cuando y batir con energía. En cuanto las varillas dejen surcos en el fondo, calentar un poco más hasta conseguir una consistencia cremosa. Verter la salsa en un recipiente tibio, para que no se solidifique la mantequilla.",
@@ -30457,7 +30474,7 @@
       "Empezamos cortando las patatas en rodajas finas, los tomates en tiras, al igual que la cebolla y el pimiento y lo ponemos todo en una bandeja o fuente de horno con un fondo de aceite, A continuación, una capa de patatas, y encima vamos poniendo la cebolla, el pimiento, el tomate, los dientes de ajo machados y la sal como os muestro en la foto.",
       "Rociamos con un chorrito de aceite llevamos al horno previamente precalentado a 200º C, horneamos 30 minutos a 200º C y a los 15 minutos rociamos las verduras con un chorro de vino blanco."
     ],
-    "notes": "Llevamos nuevamente al horno y horneamos 15 minutos a 200ºC\nSacamos los lomos y acompañamos con la guarnición de patatas y verduras",
+    "notes": "Llevamos nuevamente al horno y horneamos 15 minutos a 200ºC\nSacamos los lomos y acompañamos con la guarnición de patatas y verduras\nNota muy importante las lubinas o lubina debemos sacarlas del frigorífico 1 HORA ANTES, de cocinarlas para que tengan una temperatura ambiente, sino tendríamos que dejarlas hornear más tiempo. Limpiamos y salpimentamos la lubina o lubinas y cuando termine el tiempo ponemos la lubina sobre la cama de verduras y le echamos un chorrito de aceite",
     "tags": [
       "Salado",
       "Primeros",
@@ -32020,7 +32037,7 @@
       "Pon una gran olla de agua salada a hervir. Añade los ñoquis y cocina hasta que las piezas floten a la superficie, luego cocina más 1-2 min. Mientras tanto, en una sartén, añade la mantequilla marrón y el ajo picado. Pasa los ñoquis cocidos a la sartén. Añade 1/2 taza de agua de cocina ñoquis, un poco de parmesano y cocina durante 30 segundos hasta que sea cremoso. a un tazón o plato.",
       "Top con parmesano, copos de pimienta picante y hierbas frescas. Sirve inmediatamente."
     ],
-    "notes": "https://www.instagram.com/p/CflpWndo7kV/",
+    "notes": "https://www.instagram.com/p/CflpWndo7kV/\nNota importante: para evitar que los ñoquis queden aplastados, hervir sólo 1-2 porciones de ñoquis en una olla grande a la vez. Si intentas hervir todos los ñoquis preparados al mismo tiempo, se quedarán aplastados.",
     "tags": [
       "Salado",
       "Primeros",
@@ -32804,7 +32821,7 @@
       "Tapa con los lados del film de cocina que has dejado al principio y guárdalo en la nevera 30 minutos para que se asiente y tome forma. Si lo vas a hacer con antelación lo puedes guardar toda la noche y decorar en el momento de servir.",
       "Desmolda el pastel sobre la bandeja donde lo vayas a servir y pinta la parte de arriba con un poco de mayonesa, ralla el huevo cocido o solo la yema, coloca los pimientos en tiras y las aceitunas cortadas por la mitad."
     ],
-    "notes": "https://www.instagram.com/p/CgeKeLzq7I0/",
+    "notes": "https://www.instagram.com/p/CgeKeLzq7I0/\nNOTA: Puedes rellenar este pastel con lo que más te guste, hay millones de posibilidades así que date el placer de innovar y crear algo a tu gusto. Si algún ingrediente no te gusta, puedes suprimirlo o cambiarlo por otro similar.",
     "tags": [
       "Salado",
       "Segundos",
@@ -33710,6 +33727,7 @@
     ],
     "steps": [
       "Saltear las espinacas en una sartén con el aceite, y una pizca de sal. Retirar y escurrir muy bien. Mezclar las espinacas con el atún desmenuzado, el pimiento picado y el huevo a trocitos.",
+      "Preparar puré de patatas como se indica en las Instrucciones del embalaje. Dejar templar unos minutos.",
       "Extender el puré entre dos papeles de horno y formar un rectángulo. Poner la mezcla en el centro y enrollarlo. Dejar enfriar 1 hora en la nevera.",
       "Cortar en rodajas de 2 cm de grosor y colocar sobre una bandeja de horno con papel de horno, espolvorear con el queso y pan rallados y gratinar en el horno hasta que se dore."
     ],
@@ -36144,7 +36162,9 @@
       "coñac,",
       "un poco de tabasco."
     ],
-    "steps": [],
+    "steps": [
+      "Para la salsa rosa sólo hay que mezclar el ketchup, la mayonesa, una cucharada de mostaza, un chorrito de coñac y una gota de tabasco. La textura de la salsa depende de nuestro gusto. Cuanto más ketchup pongamos, más fuerte y avinagrada estará la mezcla. Para los pintxos sólo tenemos que tostar el pan, untar la salsa rosa, poner las tiras de pimientos y la anchoa, el huevo y la aceituna encima."
+    ],
     "notes": "",
     "tags": [
       "Salado",
@@ -38350,6 +38370,7 @@
       "Pinchamos la base de la masa ya en el molde, y colocamos peso encima (por ejemplo, garbanzos) para que no suba durante el horneado. Horneamos durante 10 minutos a 180º.",
       "Tras el primer horneado, retiramos el peso y pintamos la base con clara de huevo para crear una capa impermeable.",
       "Horneamos 5 minutos más.",
+      "Para el relleno: En una sartén, ponemos la cebolla picada y sellamos. Luego regamos con aceite. Apartamos la cebolla e incorporamos el bacon y salteamos hasta dorar.",
       "Por otro lado, mezclamos los huevos con la nata, sal, pimienta, nuez moscada y la mitad del queso rallado. Añadimos el bacon y la cebolla a dicha mezcla.",
       "Rellenamos el molde.",
       "Horneamos a 180º unos 20-25 minutos aproximadamente, hasta que la masa esté cuajada. Desmoldamos. Se puede servir fría o caliente."
@@ -40531,7 +40552,8 @@
       "Cortamos el salmón a cuchillo muy fino y los volvemos a cortar para que quede como desmenuzado y bien menudito. Cortamos muy menudito el pimiento bien escurrido.",
       "Pasamos el resto de los ingredientes todos a la vez por la batidora para conseguir una mezcla lisa y homogénea.",
       "Añadimos a esa mezcla el salmón desmenuzado y el pimiento picado y lo integramos todo bien con una pala. llevamos al microondas en un molde de corona engrasado unos 12 minutos. Comprobamos el punto con una aguja para ver que ya está hecho.",
-      "Servimos este pastel de salmón bien frío con mayonesa, lechuga picada, morrones, aceitunas picadas… al gusto."
+      "Servimos este pastel de salmón bien frío con mayonesa, lechuga picada, morrones, aceitunas picadas… al gusto.",
+      "Método tradicional: Cocemos el pastel al baño María en la olla a presión o en el horno entre 30 y 40 minutos en un recipiente hermético."
     ],
     "notes": "",
     "tags": [
@@ -40569,6 +40591,10 @@
       {
         "type": "step",
         "text": "Servimos este pastel de salmón bien frío con mayonesa, lechuga picada, morrones, aceitunas picadas… al gusto."
+      },
+      {
+        "type": "step",
+        "text": "Método tradicional: Cocemos el pastel al baño María en la olla a presión o en el horno entre 30 y 40 minutos en un recipiente hermético."
       }
     ]
   },
@@ -40809,6 +40835,110 @@
           "1 y 1/2 cucharada sopera de aceite",
           "sal y pimienta recién molida"
         ]
+      }
+    ]
+  },
+  {
+    "id": "salmon-al-horno-con-mantequilla-y-limon",
+    "title": "Salmón al horno con mantequilla y limón",
+    "category": "Salado",
+    "subcategory": "Segundos",
+    "type": "Pescados",
+    "image": "",
+    "images": [],
+    "time": "",
+    "difficulty": "",
+    "servings": "",
+    "ingredients": [
+      "700 gr. Salmón",
+      "50/75 gr Mantequilla",
+      "4/6 Ramitas Perejil",
+      "1 cucharada Miel",
+      "Zumo de 2 limones",
+      "Sal y Pimienta"
+    ],
+    "steps": [
+      "Vamos a necesitar un lomo de salmón limpio de espinas y piel. A mi me lo han preparado en la pescadería.",
+      "En un pequeño bol ponemos las hojas de perejil, finamente picado. Añadimos el zumo de 2 limones y una cucharada de miel. Mezclamos todo.",
+      "Derretimos la mantequilla en el microondas en golpes de 15 segundos. Cuando esté derretida lo añadimos a la preparación anterior y mezclamos muy bien.",
+      "Cortamos en rodajas el otro limón y reservamos.",
+      "Precalentamos el horno a 180º con calor arriba y abajo.",
+      "Forramos de papel de aluminio una bandeja apta para horno, la idea es que durante la cocción los jugos queden en el aluminio.",
+      "Salpimentamos la pieza de salmón y la acomodamos en la bandeja.",
+      "Con una brocha de silicona vamos pintando el lomo del salmón con la mezcla que habíamos preparado ( la de la mantequilla con limón, miel y perejil) por ambos lados.",
+      "Acabamos poniendo las rodajas de limón a ambos lados del salmón.",
+      "Introducimos la bandeja al horno, en el centro y cocinamos durante unos 20 minutos o hasta que el pescado esté a nuestro gusto.",
+      "5 minutos antes de terminar su cocción ponemos el grill para que haga un poquito de costra por las esquinas.",
+      "Sacamos del horno y comemos caliente."
+    ],
+    "notes": "",
+    "tags": [],
+    "source": "RECETAS DE EVERNOTE.docx",
+    "menuCandidate": false,
+    "featured": false,
+    "needsReview": false,
+    "needsImageReview": true,
+    "ingredientSections": [],
+    "preparation": [
+      {
+        "type": "heading",
+        "text": "Preparamos los ingredientes"
+      },
+      {
+        "type": "step",
+        "text": "Vamos a necesitar un lomo de salmón limpio de espinas y piel. A mi me lo han preparado en la pescadería."
+      },
+      {
+        "type": "step",
+        "text": "En un pequeño bol ponemos las hojas de perejil, finamente picado. Añadimos el zumo de 2 limones y una cucharada de miel. Mezclamos todo."
+      },
+      {
+        "type": "step",
+        "text": "Derretimos la mantequilla en el microondas en golpes de 15 segundos. Cuando esté derretida lo añadimos a la preparación anterior y mezclamos muy bien."
+      },
+      {
+        "type": "step",
+        "text": "Cortamos en rodajas el otro limón y reservamos."
+      },
+      {
+        "type": "heading",
+        "text": "Casi lo tenemos listo"
+      },
+      {
+        "type": "step",
+        "text": "Precalentamos el horno a 180º con calor arriba y abajo."
+      },
+      {
+        "type": "step",
+        "text": "Forramos de papel de aluminio una bandeja apta para horno, la idea es que durante la cocción los jugos queden en el aluminio."
+      },
+      {
+        "type": "step",
+        "text": "Salpimentamos la pieza de salmón y la acomodamos en la bandeja."
+      },
+      {
+        "type": "step",
+        "text": "Con una brocha de silicona vamos pintando el lomo del salmón con la mezcla que habíamos preparado ( la de la mantequilla con limón, miel y perejil) por ambos lados."
+      },
+      {
+        "type": "step",
+        "text": "Acabamos poniendo las rodajas de limón a ambos lados del salmón."
+      },
+      {
+        "type": "heading",
+        "text": "AL HORNO"
+      },
+      {
+        "type": "step",
+        "text": "Introducimos la bandeja al horno, en el centro y cocinamos durante unos 20 minutos o hasta que el pescado esté a nuestro gusto."
+      },
+      {
+        "type": "step",
+        "text": "5 minutos antes de terminar su cocción ponemos el grill para que haga un poquito de costra por las esquinas."
+      },
+      {
+        "type": "step",
+        "text": "Sacamos del horno y comemos caliente."
       }
     ]
   },
@@ -42776,7 +42906,7 @@
       "En la misma sartén y ya con el fuego moderado, sofríe la cebolla cortada en juliana y el ajo laminado. Cuando la cebolla esté transparente, añade el vino y deja reducir el alcohol. Incorpora el caldo y tritura con la batidora.",
       "Devuelve la salsa a la sartén, coloca los medallones de solomillo y deja que se termine de cocinar la carne unos 3 o 4 minutos. Para espesar la salsa, disuelve una cucharadita de maicena en un poco de caldo frío e incorpóralo poco a poco hasta obtener la consistencia deseada. Prueba y pon a punto de sal y pimienta."
     ],
-    "notes": "https://www.instagram.com/p/CzWZLdMKCeh/",
+    "notes": "https://www.instagram.com/p/CzWZLdMKCeh/\nNOTA: si quieres obtener una salsa más brillante, añade una nuez de mantequilla y mezcla bien.",
     "tags": [
       "Salado",
       "Segundos",
@@ -42814,7 +42944,7 @@
       "En la misma sartén y ya con el fuego moderado, sofríe la cebolla cortada en juliana y el ajo laminado. Cuando la cebolla esté transparente, añade el vino y deja reducir el alcohol. Incorpora el caldo y tritura con la batidora.",
       "Devuelve la salsa a la sartén, coloca los medallones de solomillo y deja que se termine de cocinar la carne unos 3 o 4 minutos. Para espesar la salsa, disuelve una cucharadita de maicena en un poco de caldo frío e incorpóralo poco a poco hasta obtener la consistencia deseada. Prueba y pon a punto de sal y pimienta."
     ],
-    "notes": "https://youtu.be/cr9HBGJHswA",
+    "notes": "https://youtu.be/cr9HBGJHswA\nNOTA: si quieres obtener una salsa más brillante, añade una nuez de mantequilla y mezcla bien.",
     "tags": [
       "Salado",
       "Segundos",
