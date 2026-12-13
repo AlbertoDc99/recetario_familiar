@@ -10,6 +10,7 @@
   const IMAGE_DIR = "assets/img/recetas";
   const MAX_IMAGE_SIDE = 1400;
   const TEMP_ID = "receta-nueva-sin-guardar";
+  const Formato = window.RecetarioFormato;
   const CATEGORIES = ["Salado", "Dulce", "Tapas"];
   const SUBCATEGORIES = ["Primeros", "Segundos", "Sencillos", "Elaborados", "Tapas", "Sin clasificar"];
   const TYPES = [
@@ -364,8 +365,7 @@
 
     el.editorTitle.textContent = recipe.title || "Receta nueva";
     el.category.innerHTML = optionList(CATEGORIES, recipe.category || "Salado");
-    el.subcategory.innerHTML = optionList(SUBCATEGORIES, recipe.subcategory || "Sin clasificar");
-    el.type.innerHTML = optionList(TYPES, recipe.type || "Sin clasificar");
+    renderClassification(recipe.subcategory || "Sin clasificar", recipe.type || "Sin clasificar");
 
     setFieldValue("#field-title", recipe.title);
     setFieldValue("#field-id", recipe.id === TEMP_ID ? "" : recipe.id);
@@ -384,6 +384,31 @@
     el.review.checked = Boolean(recipe.needsReview);
     el.imageReview.checked = Boolean(recipe.needsImageReview);
     renderPhotos();
+  }
+
+  // Cada desplegable ofrece solo lo que encaja con el anterior. Un valor antiguo que no encaje
+  // se conserva al abrir la receta, para no cambiarlo sin querer.
+  function renderClassification(subcategory, type, strict = false) {
+    const category = el.category.value;
+    let subcategories = Formato.subcategoriasDe(category);
+    if (!subcategories.includes(subcategory)) {
+      if (strict) {
+        subcategory = subcategories.length === 2 ? subcategories[0] : "Sin clasificar";
+      } else {
+        subcategories = [subcategory, ...subcategories];
+      }
+    }
+    el.subcategory.innerHTML = optionList(subcategories, subcategory);
+
+    let types = Formato.tiposDe(category, subcategory);
+    if (!types.includes(type)) {
+      if (strict) {
+        type = "Sin clasificar";
+      } else {
+        types = [type, ...types];
+      }
+    }
+    el.type.innerHTML = optionList(types, type);
   }
 
   function srcFor(path) {
@@ -488,8 +513,8 @@
     const title = el.title.value.trim();
     const id = uniqueSlug(el.id.value.trim() || title, current.id === TEMP_ID ? "" : current.id);
     const { main: mainImage, all: images } = formImages();
-    const ingredients = linesFromTextarea(el.ingredients.value);
-    const steps = linesFromTextarea(el.steps.value);
+    const ingredients = Formato.limpiarLineas(linesFromTextarea(el.ingredients.value));
+    const steps = Formato.limpiarLineas(linesFromTextarea(el.steps.value));
     return {
       ...current,
       id,
@@ -900,6 +925,8 @@
     el.image.addEventListener("input", renderPhotos);
     el.images.addEventListener("input", renderPhotos);
     el.imageFile.addEventListener("change", handleImageFiles);
+    el.category.addEventListener("change", () => renderClassification(el.subcategory.value, el.type.value, true));
+    el.subcategory.addEventListener("change", () => renderClassification(el.subcategory.value, el.type.value, true));
     el.photoStrip.addEventListener("click", handlePhotoClick);
     el.title.addEventListener("blur", () => {
       if (!el.id.value.trim() && el.title.value.trim()) {

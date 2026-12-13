@@ -2,6 +2,7 @@
   "use strict";
 
   const DATA_URL = "assets/data/recipes.json";
+  const Formato = window.RecetarioFormato;
   const PLACEHOLDER_IMAGE = "assets/img/placeholder.jpg";
   const FAVORITES_KEY = "recetario_favorites_v1";
   const FAVORITES_PATH = "assets/data/favoritos.json";
@@ -290,13 +291,17 @@
         type: recipe.type || "Sin clasificar",
         image: recipe.image || "",
         images: Array.isArray(recipe.images) ? recipe.images : [],
-        preparation: Array.isArray(recipe.preparation) ? recipe.preparation : [],
+        preparation: Array.isArray(recipe.preparation)
+          ? recipe.preparation.map((block) => (block?.type === "step" ? { ...block, text: Formato.limpiarLinea(block.text) } : block))
+          : [],
         time: recipe.time || "",
         difficulty: recipe.difficulty || "",
         servings: recipe.servings || "",
-        ingredients: Array.isArray(recipe.ingredients) ? recipe.ingredients : [],
-        ingredientSections: Array.isArray(recipe.ingredientSections) ? recipe.ingredientSections : [],
-        steps: Array.isArray(recipe.steps) ? recipe.steps : [],
+        ingredients: Formato.limpiarLineas(recipe.ingredients),
+        ingredientSections: Array.isArray(recipe.ingredientSections)
+          ? recipe.ingredientSections.map((section) => ({ ...section, items: Formato.limpiarLineas(section?.items) }))
+          : [],
+        steps: Formato.limpiarLineas(recipe.steps),
         notes: recipe.notes || "",
         tags: Array.isArray(recipe.tags) ? recipe.tags : [],
         source: recipe.source || "",
@@ -545,7 +550,13 @@
   }
 
   function renderDetail(recipe) {
-    const metaItems = compactList([recipe.category, recipe.subcategory, recipe.type, recipe.time, recipe.difficulty, recipe.servings]);
+    // La clasificación va solo encima del título; abajo, únicamente los datos que aportan algo más.
+    const classification = [...new Set(compactList([recipe.category, recipe.subcategory, recipe.type]))]
+      .filter((item) => item !== "Sin clasificar");
+    const metaItems = compactList([recipe.time, recipe.difficulty, recipe.servings]);
+    const extraTags = compactList(recipe.tags || []).filter(
+      (tag) => !classification.some((item) => normalize(item) === normalize(tag)),
+    );
     const menuCandidate = recipe.menuCandidate ? '<span class="pill routine">Habitual</span>' : "";
     const featured = recipe.featured ? '<span class="pill featured">Destacada</span>' : "";
     const review = recipe.needsReview ? '<span class="pill review">Por revisar</span>' : "";
@@ -567,7 +578,7 @@
           ${renderImageGallery(recipe)}
         </div>
         <div class="detail-content">
-          <p class="detail-kicker">${escapeHtml(compactList([recipe.category, recipe.subcategory, recipe.type]).join(" · "))}</p>
+          <p class="detail-kicker">${escapeHtml(classification.join(" · "))}</p>
           <h1>${escapeHtml(displayTitle(recipe.title))}</h1>
           <div class="detail-meta">
             ${menuCandidate}
@@ -579,8 +590,7 @@
           ${renderIngredients(recipe)}
           ${renderPreparation(recipe)}
           ${renderNotes(recipe.notes)}
-          ${renderTags(recipe.tags)}
-          ${recipe.source ? `<p class="source-line">Fuente: ${escapeHtml(recipe.source)}</p>` : ""}
+          ${renderTags(extraTags)}
         </div>
       </article>
     `;
