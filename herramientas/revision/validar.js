@@ -13,6 +13,23 @@ function numeros(texto) {
   return limpio.match(/\d+(?:[.,/]\d+)*/g) || [];
 }
 
+// «diez» y «10» son la misma cifra: no es inventarse nada.
+const EN_LETRA = {
+  un: "1", una: "1", uno: "1", dos: "2", tres: "3", cuatro: "4", cinco: "5", seis: "6", siete: "7", ocho: "8",
+  nueve: "9", diez: "10", once: "11", doce: "12", trece: "13", catorce: "14", quince: "15", dieciséis: "16",
+  dieciocho: "18", veinte: "20", veinticinco: "25", treinta: "30", cuarenta: "40", cincuenta: "50", cien: "100",
+  medio: "1/2", media: "1/2", cuarto: "1/4",
+};
+const escritasEnLetra = (texto) => (texto.toLowerCase().match(/[a-záéíóúñ]+/g) || []).map((p) => EN_LETRA[p]).filter(Boolean);
+
+// Numeración de pasos, llamadas a notas y precios: que desaparezcan no es perder nada.
+const sinRuido = (texto) => texto
+  .replace(/https?:\/\/\S+/g, " ")
+  .replace(/\b(paso|nota)\s*n?[º°.]?\s*\d+/gi, " ")
+  .replace(/(^|[\n.:;])\s*\d{1,2}\s*(º|°(?!\s*C)|ª|\.-|\)|\.(?=\s*[A-ZÁÉÍÓÚ]))/g, "$1 ")
+  .replace(/\(\d\)/g, " ")
+  .replace(/\d+(?:[.,’']\d+)?\s*(€|euros?\b|céntimos)/gi, " ");
+
 const contar = (lista) => lista.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map());
 const palabras = (texto) => new Set(
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-zñ]{4,}/g) || [],
@@ -26,12 +43,14 @@ function validar(original, propuesta) {
   const antes = textoDe(original);
   const despues = textoDe(propuesta);
 
-  const a = contar(numeros(antes));
+  const a = contar(numeros(sinRuido(antes)));
   const d = contar(numeros(despues));
   const perdidos = [...a.keys()].filter((n) => !d.has(n));
   // Las cifras recuperadas del Word no son inventadas.
   const delWord = new Set(numeros([...(original.soloEnWord || []), ...(original.word || [])].join("\n")));
-  const inventados = [...d.keys()].filter((n) => !a.has(n) && !delWord.has(n));
+  const enLetra = new Set(escritasEnLetra([antes, ...(original.soloEnWord || [])].join("\n")));
+  const enOriginal = new Set(numeros(antes));
+  const inventados = [...d.keys()].filter((n) => !enOriginal.has(n) && !delWord.has(n) && !enLetra.has(n));
   if (perdidos.length) graves.push(`cifras que desaparecen: ${perdidos.join(", ")}`);
   if (inventados.length) graves.push(`cifras que no estaban: ${inventados.join(", ")}`);
 
