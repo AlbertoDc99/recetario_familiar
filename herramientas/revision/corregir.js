@@ -19,34 +19,46 @@ function codex(n) {
   });
 }
 
+// Varias tandas a la vez: de una en una eran horas.
+const A_LA_VEZ = 3;
+
 (async () => {
+  const numeros = Array.from({ length: Number(total) }, (_, i) => String(i + 1).padStart(2, "0"));
+  const corregida = (n) => fs.existsSync(path.join(TODO, `corr-${n}.json`));
+  const quedan = new Set(numeros.filter((n) => !corregida(n)));
+  const enCurso = new Set();
   const fallos = {};
-  const quedan = new Set(Array.from({ length: Number(total) }, (_, i) => String(i + 1).padStart(2, "0")));
-  for (const n of [...quedan]) if (fs.existsSync(path.join(TODO, `corr-${n}.json`))) quedan.delete(n);
   let sinNovedad = 0;
-  while (quedan.size && sinNovedad < 90 * 60) {
-    const lista = [...quedan].find((n) => fs.existsSync(path.join(TODO, `prop-${n}.json`)));
-    if (!lista) {
-      await esperar(30000);
-      sinNovedad += 30;
-      continue;
-    }
-    sinNovedad = 0;
-    try {
-      leer(`todo/prop-${lista}.json`);
-      const salida = await codex(lista);
-      const json = salida.slice(salida.indexOf("["), salida.lastIndexOf("]") + 1);
-      const correcciones = JSON.parse(json);
-      escribir(`todo/corr-${lista}.json`, correcciones);
-      quedan.delete(lista);
-      console.log(`tanda ${lista}: ${correcciones.length} correcciones`);
-    } catch (error) {
-      fallos[lista] = (fallos[lista] || 0) + 1;
-      console.log(`tanda ${lista}: fallo ${fallos[lista]}: ${error.message.slice(0, 400)}`);
-      if (fallos[lista] >= 2) quedan.delete(lista);
-      if (Object.keys(fallos).length >= 3 && Object.values(fallos).every((v) => v >= 2)) break;
-      await esperar(30000);
+
+  async function trabajador() {
+    while (quedan.size && sinNovedad < 90 * 60) {
+      const n = [...quedan].find((x) => !enCurso.has(x) && fs.existsSync(path.join(TODO, `prop-${x}.json`)));
+      if (!n) {
+        await esperar(30000);
+        sinNovedad += 30 / A_LA_VEZ;
+        continue;
+      }
+      sinNovedad = 0;
+      enCurso.add(n);
+      try {
+        leer(`todo/prop-${n}.json`);
+        const salida = await codex(n);
+        const correcciones = JSON.parse(salida.slice(salida.indexOf("["), salida.lastIndexOf("]") + 1));
+        escribir(`todo/corr-${n}.json`, correcciones);
+        quedan.delete(n);
+        console.log(`tanda ${n}: ${correcciones.length} correcciones`);
+      } catch (error) {
+        fallos[n] = (fallos[n] || 0) + 1;
+        console.log(`tanda ${n}: fallo ${fallos[n]}: ${error.message.slice(0, 400)}`);
+        if (fallos[n] >= 2) quedan.delete(n);
+        // Muchos fallos seguidos suele ser que se ha agotado la cuota: parar.
+        if (Object.values(fallos).filter((v) => v >= 2).length >= 3) quedan.clear();
+        await esperar(30000);
+      }
+      enCurso.delete(n);
     }
   }
-  console.log(`Terminado. Sin corregir: ${Array.from({ length: Number(total) }, (_, i) => String(i + 1).padStart(2, "0")).filter((n) => !fs.existsSync(path.join(TODO, `corr-${n}.json`))).join(", ") || "ninguna"}`);
+
+  await Promise.all(Array.from({ length: A_LA_VEZ }, trabajador));
+  console.log(`Terminado. Sin corregir: ${numeros.filter((n) => !corregida(n)).join(", ") || "ninguna"}`);
 })();
