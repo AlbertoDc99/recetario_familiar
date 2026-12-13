@@ -5,6 +5,7 @@
   const Formato = window.RecetarioFormato;
   const PAGE_SIZE = 30;
   const PLACEHOLDER_IMAGE = "assets/img/placeholder.jpg";
+  const PLAN_KEY = "recetario_menu_v1";
   const FAVORITES_KEY = "recetario_favorites_v1";
   const FAVORITES_PATH = "assets/data/favoritos.json";
   const FAVORITES_DIRTY_KEY = "recetario_favorites_dirty_v1";
@@ -27,11 +28,11 @@
     "Salsas y bases",
     "Pollo y aves",
     "Carnes",
-    "Albondigas y rellenos",
+    "Albóndigas y rellenos",
     "Pescados",
     "Mariscos",
     "Asados",
-    "Canapes",
+    "Canapés",
     "Croquetas y fritos",
     "Montaditos y pinchos",
     "Empanadillas y hojaldres",
@@ -47,7 +48,7 @@
     "Masas dulces",
     "Postres de fruta",
     "Bebidas dulces",
-    "Reposteria frita",
+    "Repostería frita",
     "Sin clasificar",
   ];
   const STOPWORDS = new Set([
@@ -160,7 +161,16 @@
     return values.filter((value) => value && String(value).trim());
   }
 
+  const searchCache = new WeakMap();
+
   function recipeText(recipe) {
+    if (!searchCache.has(recipe)) {
+      searchCache.set(recipe, buildRecipeText(recipe));
+    }
+    return searchCache.get(recipe);
+  }
+
+  function buildRecipeText(recipe) {
     return normalize([
       recipe.title,
       recipe.category,
@@ -204,34 +214,58 @@
   }
 
   function toggleFavorite(id) {
-    if (state.favoriteIds.has(id)) {
-      state.favoriteIds.delete(id);
-    } else {
+    const add = !state.favoriteIds.has(id);
+    if (add) {
       state.favoriteIds.add(id);
+    } else {
+      state.favoriteIds.delete(id);
     }
     saveFavorites();
-    scheduleFavoritesPush();
+    scheduleFavoritesPush(id, add);
   }
 
   // ---- Favoritas sincronizadas entre dispositivos (solo si la publicación automática está activada) ----
   let favoritesTimer = null;
 
-  function scheduleFavoritesPush() {
+  // Cambios de este dispositivo aún sin subir: {id: true (marcada) | false (quitada)}.
+  function pendingFavorites() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAVORITES_DIRTY_KEY) || "{}");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function withPending(ids, pending) {
+    const result = new Set(ids);
+    Object.entries(pending).forEach(([id, add]) => (add ? result.add(id) : result.delete(id)));
+    return result;
+  }
+
+  function scheduleFavoritesPush(id, add) {
     if (!Sync?.isConnected()) {
       return;
     }
-    localStorage.setItem(FAVORITES_DIRTY_KEY, "1");
+    localStorage.setItem(FAVORITES_DIRTY_KEY, JSON.stringify({ ...pendingFavorites(), [id]: add }));
     window.clearTimeout(favoritesTimer);
     favoritesTimer = window.setTimeout(pushFavorites, 2500);
   }
 
   async function pushFavorites() {
+    const sent = pendingFavorites();
     try {
-      await Sync.updateJson(FAVORITES_PATH, () => ({
-        ids: [...state.favoriteIds].sort(),
+      await Sync.updateJson(FAVORITES_PATH, (remote) => ({
+        ids: [...withPending(remote?.ids || [], sent)].sort(),
         updated: new Date().toISOString(),
       }), "Actualizar recetas favoritas (desde la web)");
-      localStorage.removeItem(FAVORITES_DIRTY_KEY);
+      // Lo que se haya tocado mientras subía queda pendiente.
+      const rest = Object.fromEntries(Object.entries(pendingFavorites()).filter(([id, add]) => sent[id] !== add));
+      if (Object.keys(rest).length) {
+        localStorage.setItem(FAVORITES_DIRTY_KEY, JSON.stringify(rest));
+      } else {
+        localStorage.removeItem(FAVORITES_DIRTY_KEY);
+      }
     } catch (error) {
       // Se reintenta en la próxima visita; mientras tanto siguen guardadas en este dispositivo.
     }
@@ -242,15 +276,11 @@
       return;
     }
     try {
-      if (localStorage.getItem(FAVORITES_DIRTY_KEY)) {
-        await pushFavorites();
-        return;
-      }
       const remote = await Sync.readJson(FAVORITES_PATH);
       const remoteIds = new Set(Array.isArray(remote?.data?.ids) ? remote.data.ids : []);
       const firstTime = !localStorage.getItem(FAVORITES_SEEDED_KEY);
       // La primera vez en este dispositivo se unen las favoritas locales con las guardadas; después manda lo guardado.
-      const merged = firstTime ? new Set([...remoteIds, ...state.favoriteIds]) : remoteIds;
+      const merged = withPending(firstTime ? [...remoteIds, ...state.favoriteIds] : remoteIds, pendingFavorites());
       localStorage.setItem(FAVORITES_SEEDED_KEY, "1");
       const changedHere = merged.size !== state.favoriteIds.size || [...merged].some((id) => !state.favoriteIds.has(id));
       state.favoriteIds = merged;
@@ -260,6 +290,8 @@
         route();
       }
       if (merged.size !== remoteIds.size || [...merged].some((id) => !remoteIds.has(id))) {
+        const changes = Object.fromEntries([...merged].filter((id) => !remoteIds.has(id)).map((id) => [id, true]));
+        localStorage.setItem(FAVORITES_DIRTY_KEY, JSON.stringify({ ...changes, ...pendingFavorites() }));
         await pushFavorites();
       }
     } catch (error) {
@@ -315,13 +347,14 @@
       state.loaded = true;
       renderFilters();
       applyFilters();
+      restoreWeeklyPlan();
       route();
       syncFavoritesOnStart();
     } catch (error) {
       elements.recipeGrid.innerHTML = `
         <div class="load-error">
           No se han podido cargar las recetas. Si has abierto el HTML directamente, prueba con
-          <strong>python -m http.server 8000</strong> y entra en <strong>http://localhost:8000</strong>.
+          vuelve a intentarlo en un momento.
         </div>
       `;
     }
@@ -392,10 +425,11 @@
   }
 
   function applyFilters() {
-    const query = normalize(state.filters.search.trim());
+    // Cada palabra por separado: «pollo limón» encuentra «pollo al limón».
+    const words = normalize(state.filters.search).split(/\s+/).filter(Boolean);
 
     state.filtered = state.recipes.filter((recipe) => {
-      const matchesSearch = !query || recipeText(recipe).includes(query);
+      const matchesSearch = words.every((word) => recipeText(recipe).includes(word));
       const matchesCategory = state.filters.category === "Todas" || recipe.category === state.filters.category;
       const matchesSubcategory = state.filters.subcategory === "Todas" || recipe.subcategory === state.filters.subcategory;
       const matchesType = state.filters.type === "Todas" || recipe.type === state.filters.type;
@@ -422,6 +456,8 @@
     renderTypeFilters();
     renderDailyRecipes();
     renderList();
+    const filtering = words.length > 0 || Object.entries(state.filters).some(([key, value]) => key !== "search" && value !== "Todas");
+    elements.listView.classList.toggle("is-filtering", filtering);
   }
 
   function renderList() {
@@ -546,7 +582,7 @@
       return;
     }
 
-    elements.dailyStatus.textContent = `${daily.length} recetas de uso frecuente a mano.`;
+    elements.dailyStatus.textContent = `${singularPlural(daily.length)} de uso frecuente a mano.`;
     elements.dailyGrid.innerHTML = daily.map((recipe) => `
       <a class="daily-card" href="#receta/${encodeURIComponent(recipe.id)}">
         <img src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
@@ -572,7 +608,12 @@
   function route() {
     // El modo cocina es de la receta abierta: al salir de ella se apaga.
     document.body.classList.remove("cooking-mode");
-    const hash = decodeURIComponent(window.location.hash || "#listado");
+    let hash = window.location.hash || "#listado";
+    try {
+      hash = decodeURIComponent(hash);
+    } catch {
+      hash = "#listado";
+    }
     if (hash.startsWith("#receta/")) {
       const id = hash.replace("#receta/", "");
       const recipe = state.recipes.find((item) => item.id === id);
@@ -582,15 +623,20 @@
       }
     }
 
-    showList();
+    showList(hash);
   }
 
-  function showList() {
+  function showList(hash) {
     document.body.classList.remove("cooking-mode");
     elements.detailView.hidden = true;
     elements.listView.hidden = false;
+    const section = hash === "#menu-semanal" ? document.getElementById("menu-semanal") : null;
     window.requestAnimationFrame(() => {
-      window.scrollTo({ top: state.listScrollY || 0, behavior: "auto" });
+      if (section) {
+        section.scrollIntoView({ block: "start", behavior: "instant" });
+        return;
+      }
+      window.scrollTo({ top: state.listScrollY || 0, behavior: "instant" });
     });
   }
 
@@ -609,7 +655,7 @@
 
     elements.listView.hidden = true;
     elements.detailView.hidden = false;
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "instant" });
     elements.detailView.innerHTML = `
       <div class="detail-actions">
         <button class="back-button" type="button" data-back-to-list>Volver al listado</button>
@@ -732,7 +778,7 @@
             return `
               <div class="preparation-step">
                 <label class="step-check">
-                  <input type="checkbox" data-step-check>
+                  <input type="checkbox" data-step-check aria-label="Paso ${stepNumber} hecho">
                   <span>Hecho</span>
                 </label>
                 <span class="preparation-number">${stepNumber}</span>
@@ -859,8 +905,9 @@
   function plannerPool(subcategory, source, allowFallback) {
     const base = plannerBasePool(subcategory);
     const trusted = plannerTrustedPool(subcategory, source);
-    const pool = allowFallback && trusted.length < MENU_DAYS.length ? [...trusted, ...base.filter((recipe) => !trusted.includes(recipe))] : trusted;
-    return shuffleRecipes(pool).slice(0, MENU_DAYS.length);
+    // Primero las de la base elegida; las de relleno solo ocupan los huecos.
+    const others = allowFallback && trusted.length < MENU_DAYS.length ? base.filter((recipe) => !trusted.includes(recipe)) : [];
+    return [...shuffleRecipes(trusted), ...shuffleRecipes(others)].slice(0, MENU_DAYS.length);
   }
 
   function shuffleRecipes(recipes) {
@@ -907,6 +954,34 @@
     const secondsEnough = seconds.length >= MENU_DAYS.length;
     const usedFallback = allowFallback && (trustedFirstCount < MENU_DAYS.length || trustedSecondCount < MENU_DAYS.length);
 
+    saveWeeklyPlan(firsts, seconds);
+    renderWeeklyPlan(firsts, seconds);
+    describeWeeklyPlan(source, allowFallback, { trustedFirstCount, trustedSecondCount, firstsEnough, secondsEnough, usedFallback });
+  }
+
+  function saveWeeklyPlan(firsts, seconds) {
+    try {
+      localStorage.setItem(PLAN_KEY, JSON.stringify({ firsts: firsts.map((r) => r.id), seconds: seconds.map((r) => r.id) }));
+    } catch {
+      // Sin espacio: el menú dura lo que la visita.
+    }
+  }
+
+  function restoreWeeklyPlan() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PLAN_KEY) || "null");
+      if (!saved) {
+        return;
+      }
+      const find = (id) => state.recipes.find((recipe) => recipe.id === id);
+      renderWeeklyPlan(saved.firsts.map(find), saved.seconds.map(find));
+      elements.plannerStatus.textContent = "Este es el último menú que creaste.";
+    } catch {
+      // Menú guardado ilegible: se ignora.
+    }
+  }
+
+  function renderWeeklyPlan(firsts, seconds) {
     elements.weeklyPlan.innerHTML = MENU_DAYS.map((day, index) => `
       <article class="day-card">
         <h3>${day}</h3>
@@ -920,7 +995,10 @@
         </div>
       </article>
     `).join("");
+  }
 
+  function describeWeeklyPlan(source, allowFallback, counts) {
+    const { trustedFirstCount, trustedSecondCount, firstsEnough, secondsEnough, usedFallback } = counts;
     const status = [];
     status.push(`Base usada: recetas ${sourceLabel(source)}.`);
     status.push(`${trustedFirstCount}/7 primeros y ${trustedSecondCount}/7 segundos marcados en esa base.`);
@@ -939,7 +1017,8 @@
       .map((item) => item.trim())
       .filter(Boolean);
 
-    if (chunks.length <= 1) {
+    // Sin comas, las palabras sueltas son ingredientes distintos, salvo que juntas sean uno conocido.
+    if (chunks.length <= 1 && !isKnownIngredient(value)) {
       const words = tokenizeIngredient(value);
       chunks = words.length > 1 ? words : chunks;
     }
@@ -960,6 +1039,11 @@
       labels,
       terms: [...terms],
     };
+  }
+
+  function isKnownIngredient(value) {
+    const phrase = normalize(value).trim();
+    return phrase.includes(" ") && state.recipes.some((recipe) => (recipe.ingredients || []).some((item) => normalize(item).includes(phrase)));
   }
 
   function singularize(word) {
@@ -1145,7 +1229,7 @@
       .slice(0, 5);
 
     if (!results.length) {
-      appendChatMessage("bot", "No he encontrado recetas claras con esos ingredientes. Prueba con nombres algo mas generales, como cerdo, arroz, pasta o chocolate.");
+      appendChatMessage("bot", "No he encontrado recetas claras con esos ingredientes. Prueba con nombres algo más generales, como cerdo, arroz, pasta o chocolate.");
       return;
     }
 
@@ -1202,9 +1286,14 @@
       const favorite = event.target.closest("[data-favorite-id]");
       if (favorite) {
         event.preventDefault();
-        toggleFavorite(favorite.dataset.favoriteId);
+        const id = favorite.dataset.favoriteId;
+        toggleFavorite(id);
         applyFilters();
-        route();
+        // En la ficha solo se cambia el botón: rehacerla apagaba el modo cocina y borraba los pasos marcados.
+        if (!elements.detailView.hidden && favorite.classList.contains("detail-favorite")) {
+          const recipe = state.recipes.find((item) => item.id === id);
+          favorite.outerHTML = favoriteButton(recipe, "detail");
+        }
         return;
       }
 
@@ -1221,17 +1310,27 @@
           state.filters.type = "Todas";
         }
         applyFilters();
+        if (type === "quick") {
+          renderQuickFilters();
+          elements.recipeGrid.scrollIntoView({ block: "start" });
+        }
         return;
       }
 
-      const cardLink = event.target.closest(".card-link, .daily-card");
-      if (cardLink) {
+      // Se recuerda por dónde iba la lista al abrir cualquier receta (tarjeta, menú o asistente).
+      if (event.target.closest('a[href^="#receta/"]') && !elements.listView.hidden) {
         state.listScrollY = window.scrollY;
+        state.cameFromList = true;
         return;
       }
 
       if (event.target.closest("[data-back-to-list]")) {
-        window.location.hash = "#listado";
+        if (state.cameFromList) {
+          window.history.back();
+        } else {
+          window.location.hash = "#listado";
+        }
+        return;
       }
 
       const cookingButton = event.target.closest("[data-cooking-mode]");

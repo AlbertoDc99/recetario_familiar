@@ -6,7 +6,7 @@
   const DULCES = [
     "Bizcochos", "Tartas y pasteles", "Galletas", "Flanes y natillas", "Cremas y mousses", "Helados",
     "Magdalenas y muffins", "Brownies y chocolate", "Masas dulces", "Postres de fruta", "Bebidas dulces",
-    "Reposteria frita",
+    "Repostería frita",
   ];
   const TAXONOMIA = {
     Salado: {
@@ -14,10 +14,10 @@
         "Sopas y cremas", "Arroces", "Pasta", "Legumbres", "Verduras y hortalizas", "Ensaladas",
         "Guisos y potajes", "Huevos y tortillas", "Salsas y bases",
       ],
-      Segundos: ["Pollo y aves", "Carnes", "Albondigas y rellenos", "Pescados", "Mariscos", "Asados"],
+      Segundos: ["Pollo y aves", "Carnes", "Albóndigas y rellenos", "Pescados", "Mariscos", "Asados"],
     },
     Dulce: { Sencillos: DULCES, Elaborados: DULCES },
-    Tapas: { Tapas: ["Canapes", "Croquetas y fritos", "Montaditos y pinchos", "Aperitivos"] },
+    Tapas: { Tapas: ["Canapés", "Croquetas y fritos", "Montaditos y pinchos", "Aperitivos"] },
   };
   const SIN = "Sin clasificar";
 

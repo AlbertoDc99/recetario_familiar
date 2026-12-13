@@ -89,7 +89,7 @@
     "title": "BARQUILLOS",
     "category": "Dulce",
     "subcategory": "Sencillos",
-    "type": "Reposteria frita",
+    "type": "Repostería frita",
     "image": "assets/img/recetas/barquillos.jpg",
     "images": [
       "assets/img/recetas/barquillos.jpg"
@@ -112,7 +112,7 @@
     "tags": [
       "Dulce",
       "Sencillos",
-      "Reposteria frita"
+      "Repostería frita"
     ],
     "source": "DULCES.docx",
     "needsReview": false,
@@ -2389,7 +2389,7 @@
     "title": "BUÑUELOS DE CAFÉ",
     "category": "Dulce",
     "subcategory": "Sencillos",
-    "type": "Reposteria frita",
+    "type": "Repostería frita",
     "image": "assets/img/recetas/bunuelos-de-cafe.jpg",
     "images": [
       "assets/img/recetas/bunuelos-de-cafe.jpg"
@@ -2422,7 +2422,7 @@
     "tags": [
       "Dulce",
       "Sencillos",
-      "Reposteria frita"
+      "Repostería frita"
     ],
     "source": "DULCES.docx",
     "needsReview": false,
@@ -4688,7 +4688,7 @@
     "title": "FLORES",
     "category": "Dulce",
     "subcategory": "Sencillos",
-    "type": "Reposteria frita",
+    "type": "Repostería frita",
     "image": "assets/img/recetas/flores.jpg",
     "images": [
       "assets/img/recetas/flores.jpg"
@@ -4712,7 +4712,7 @@
     "tags": [
       "Dulce",
       "Sencillos",
-      "Reposteria frita"
+      "Repostería frita"
     ],
     "source": "DULCES.docx",
     "needsReview": false,
@@ -9596,7 +9596,7 @@
     "title": "ROSQUILLAS DE ALCALÁ Y TARTA SALADA DE HOJALDRE",
     "category": "Dulce",
     "subcategory": "Elaborados",
-    "type": "Reposteria frita",
+    "type": "Repostería frita",
     "image": "assets/img/recetas/rosquillas-de-alcala-y-tarta-salada-de-hojaldre.png",
     "images": [
       "assets/img/recetas/rosquillas-de-alcala-y-tarta-salada-de-hojaldre.png",
@@ -9646,7 +9646,7 @@
     "tags": [
       "Dulce",
       "Elaborados",
-      "Reposteria frita",
+      "Repostería frita",
       "Thermomix",
       "Horno"
     ],
@@ -9781,7 +9781,7 @@
     "title": "ROSQUILLAS FRITAS",
     "category": "Dulce",
     "subcategory": "Elaborados",
-    "type": "Reposteria frita",
+    "type": "Repostería frita",
     "image": "assets/img/recetas/rosquillas-fritas-2.jpg",
     "images": [
       "assets/img/recetas/rosquillas-fritas-2.jpg",
@@ -9825,7 +9825,7 @@
     "tags": [
       "Dulce",
       "Elaborados",
-      "Reposteria frita"
+      "Repostería frita"
     ],
     "source": "DULCES.docx",
     "needsReview": false,
@@ -9874,7 +9874,7 @@
     "title": "ROSQUILLAS FRITAS CON MOLDE",
     "category": "Dulce",
     "subcategory": "Sencillos",
-    "type": "Reposteria frita",
+    "type": "Repostería frita",
     "image": "assets/img/recetas/rosquillas-fritas-con-molde.jpg",
     "images": [
       "assets/img/recetas/rosquillas-fritas-con-molde.jpg",
@@ -9896,7 +9896,7 @@
     "tags": [
       "Dulce",
       "Sencillos",
-      "Reposteria frita"
+      "Repostería frita"
     ],
     "source": "DULCES.docx",
     "needsReview": false,
@@ -17167,7 +17167,7 @@
     "title": "ALBÓNDIGAS CLÁSICAS",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-clasicas.png",
     "images": [
       "assets/img/recetas/albondigas-clasicas.png"
@@ -17217,7 +17217,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Arroz",
       "Carne",
       "Verduras"
@@ -17257,7 +17257,7 @@
     "title": "ALBÓNDIGAS (SALSAS PARA)",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-salsas-para.jpg",
     "images": [
       "assets/img/recetas/albondigas-salsas-para.jpg"
@@ -17302,7 +17302,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Thermomix"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -17433,7 +17433,7 @@
     "title": "ALBÓNDIGAS CON SALSA DE PISTO",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-con-salsa-de-pisto.png",
     "images": [
       "assets/img/recetas/albondigas-con-salsa-de-pisto.png"
@@ -17471,7 +17471,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Thermomix",
       "Carne",
       "Verduras"
@@ -17546,7 +17546,7 @@
     "title": "ALBÓNDIGAS CON TOMATE",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-con-tomate.png",
     "images": [
       "assets/img/recetas/albondigas-con-tomate.png"
@@ -17578,7 +17578,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Carne"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -17590,7 +17590,7 @@
     "title": "ALBÓNDIGAS DE BERENJENA de Dani García",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-de-berenjena-de-dani-garcia.png",
     "images": [
       "assets/img/recetas/albondigas-de-berenjena-de-dani-garcia.png"
@@ -17632,7 +17632,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Horno",
       "Pasta",
       "Verduras"
@@ -17706,7 +17706,7 @@
     "title": "ALBÓNDIGAS DE BERENJENAS CON SALSA DE TOMATE",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-de-berenjenas-con-salsa-de-tomate.png",
     "images": [
       "assets/img/recetas/albondigas-de-berenjenas-con-salsa-de-tomate.png"
@@ -17740,7 +17740,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Horno"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -17752,7 +17752,7 @@
     "title": "ALBÓNDIGAS DE ESPINACAS CON CREMA DE QUESO",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-de-espinacas-con-crema-de-queso.jpg",
     "images": [
       "assets/img/recetas/albondigas-de-espinacas-con-crema-de-queso.jpg"
@@ -17782,7 +17782,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos"
+      "Albóndigas y rellenos"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
     "needsReview": false,
@@ -17793,7 +17793,7 @@
     "title": "ALBÓNDIGAS DE SALMÓN CON SALSA DE TOMATE CASERA",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-de-salmon-con-salsa-de-tomate-casera.png",
     "images": [
       "assets/img/recetas/albondigas-de-salmon-con-salsa-de-tomate-casera.png"
@@ -17823,7 +17823,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Pescado",
       "Carne"
     ],
@@ -17836,7 +17836,7 @@
     "title": "ALBÓNDIGAS EN SALSA DE TOMATE",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-en-salsa-de-tomate.jpg",
     "images": [
       "assets/img/recetas/albondigas-en-salsa-de-tomate.jpg"
@@ -17866,7 +17866,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Carne"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -17878,7 +17878,7 @@
     "title": "ALBÓNDIGAS EN SALSA VAROMA",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/albondigas-en-salsa-varoma.jpg",
     "images": [
       "assets/img/recetas/albondigas-en-salsa-varoma.jpg"
@@ -17918,7 +17918,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Thermomix",
       "Carne"
     ],
@@ -20443,7 +20443,7 @@
     "title": "CANAPÉS",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes.png",
     "images": [
       "assets/img/recetas/canapes.png",
@@ -20502,7 +20502,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Pescado"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -20710,7 +20710,7 @@
     "title": "CANAPÉS CANASTITAS CAPRESE",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-canastitas-caprese.png",
     "images": [
       "assets/img/recetas/canapes-canastitas-caprese.png"
@@ -20734,7 +20734,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Horno"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -20746,7 +20746,7 @@
     "title": "CANAPÉS CON PASTA CHOUX",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-con-pasta-choux.png",
     "images": [
       "assets/img/recetas/canapes-con-pasta-choux.png",
@@ -20793,7 +20793,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Horno",
       "Pasta"
     ],
@@ -20887,7 +20887,7 @@
     "title": "CANAPÉS DE AGUACATE Y BOQUERÓN EN VINAGRE",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-aguacate-y-boqueron-en-vinagre.png",
     "images": [
       "assets/img/recetas/canapes-de-aguacate-y-boqueron-en-vinagre.png"
@@ -20912,7 +20912,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Horno"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -20924,7 +20924,7 @@
     "title": "CANAPÉS DE ANCHOAS CON MANTEQUILLA DE HIERBAS",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-anchoas-con-mantequilla-de-hierbas.png",
     "images": [
       "assets/img/recetas/canapes-de-anchoas-con-mantequilla-de-hierbas.png"
@@ -20946,7 +20946,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes"
+      "Canapés"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
     "needsReview": false,
@@ -20957,7 +20957,7 @@
     "title": "CANAPÉS DE ATÚN",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-atun.jpg",
     "images": [
       "assets/img/recetas/canapes-de-atun.jpg"
@@ -20978,7 +20978,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Pescado"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -20990,7 +20990,7 @@
     "title": "CANAPÉS DE BACON",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-bacon.jpg",
     "images": [
       "assets/img/recetas/canapes-de-bacon.jpg"
@@ -21017,7 +21017,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Horno"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -21029,7 +21029,7 @@
     "title": "CANAPÉS DE CANGREJO",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-cangrejo.jpg",
     "images": [
       "assets/img/recetas/canapes-de-cangrejo.jpg"
@@ -21053,7 +21053,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Carne"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -21085,7 +21085,7 @@
     "title": "CANAPÉS DE GAMBAS AL AJILLO ENVUELTAS EN PASTA BRICK",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-gambas-al-ajillo-envueltas-en-pasta-brick.jpg",
     "images": [
       "assets/img/recetas/canapes-de-gambas-al-ajillo-envueltas-en-pasta-brick.jpg"
@@ -21112,7 +21112,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Pasta"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -21124,7 +21124,7 @@
     "title": "CANAPÉS DE JAMÓN IBÉRICO CON HUEVO",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-jamon-iberico-con-huevo.png",
     "images": [
       "assets/img/recetas/canapes-de-jamon-iberico-con-huevo.png"
@@ -21144,7 +21144,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes"
+      "Canapés"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
     "needsReview": false,
@@ -21155,7 +21155,7 @@
     "title": "CANAPÉS DE LÁMINAS DE TORTILLAS, JAMÓN Y QUESO CON MAYONESA",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-laminas-de-tortillas-jamon-y-queso-con-mayonesa.jpg",
     "images": [
       "assets/img/recetas/canapes-de-laminas-de-tortillas-jamon-y-queso-con-mayonesa.jpg"
@@ -21177,7 +21177,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes"
+      "Canapés"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
     "needsReview": false,
@@ -21188,7 +21188,7 @@
     "title": "CANAPÉ DE MANTEQUILLA DE ANCHOAS",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canape-de-mantequilla-de-anchoas.jpg",
     "images": [
       "assets/img/recetas/canape-de-mantequilla-de-anchoas.jpg"
@@ -21207,7 +21207,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes"
+      "Canapés"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
     "needsReview": false,
@@ -21218,7 +21218,7 @@
     "title": "CANAPÉS DE MERMELADA DE PIMIENTOS CON ATÚN",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-mermelada-de-pimientos-con-atun.png",
     "images": [
       "assets/img/recetas/canapes-de-mermelada-de-pimientos-con-atun.png"
@@ -21237,7 +21237,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Pescado",
       "Por revisar"
     ],
@@ -21253,7 +21253,7 @@
     "title": "CANAPÉS DE PALITOS DE CANGREJO",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-palitos-de-cangrejo.jpg",
     "images": [
       "assets/img/recetas/canapes-de-palitos-de-cangrejo.jpg"
@@ -21275,7 +21275,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Pescado"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -21287,7 +21287,7 @@
     "title": "CANAPÉS DE QUESO CREMA",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "",
     "images": [],
     "time": "",
@@ -21306,7 +21306,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes"
+      "Canapés"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
     "needsReview": false,
@@ -21317,7 +21317,7 @@
     "title": "CANAPÉS DE SALMÓN",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-de-salmon.png",
     "images": [
       "assets/img/recetas/canapes-de-salmon.png"
@@ -21340,7 +21340,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Pescado"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -21352,7 +21352,7 @@
     "title": "CANAPÉS DIVERSOS",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-diversos.jpg",
     "images": [
       "assets/img/recetas/canapes-diversos.jpg"
@@ -21386,7 +21386,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Pescado"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -21422,7 +21422,7 @@
     "title": "CANAPÉS ENROLLADO TEX-MEX",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-enrollado-tex-mex.png",
     "images": [
       "assets/img/recetas/canapes-enrollado-tex-mex.png",
@@ -21457,7 +21457,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Carne"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -21511,7 +21511,7 @@
     "title": "CANAPÉS NIDO DE TRIGUEROS CON SETAS Y GAMBAS",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-nido-de-trigueros-con-setas-y-gambas.png",
     "images": [
       "assets/img/recetas/canapes-nido-de-trigueros-con-setas-y-gambas.png"
@@ -21537,7 +21537,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Horno"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -21549,7 +21549,7 @@
     "title": "CANAPÉS ROLLITO DE MORCILLA CON MANZANA",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-rollito-de-morcilla-con-manzana.png",
     "images": [
       "assets/img/recetas/canapes-rollito-de-morcilla-con-manzana.png"
@@ -21575,7 +21575,7 @@
     "notes": "",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Horno",
       "Pasta"
     ],
@@ -21588,7 +21588,7 @@
     "title": "CANAPÉS Y APERITIVOS NAVIDAD",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-y-aperitivos-navidad.png",
     "images": [
       "assets/img/recetas/canapes-y-aperitivos-navidad.png",
@@ -21603,7 +21603,7 @@
     "notes": "https://youtu.be/QZzGcT1286Y",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Por revisar"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -21619,7 +21619,7 @@
     "title": "CANAPÉS Y MONTADITOS ESPECIAL NAVIDAD",
     "category": "Tapas",
     "subcategory": "Tapas",
-    "type": "Canapes",
+    "type": "Canapés",
     "image": "assets/img/recetas/canapes-y-montaditos-especial-navidad.png",
     "images": [
       "assets/img/recetas/canapes-y-montaditos-especial-navidad-2.png",
@@ -21668,7 +21668,7 @@
     "notes": "https://youtu.be/VS2ivJ9zEik",
     "tags": [
       "Tapas",
-      "Canapes",
+      "Canapés",
       "Pescado",
       "Carne",
       "Salado",
@@ -25006,7 +25006,7 @@
     "title": "CUCURUCHOS DE ESPINACAS CON RELLENO DE CREMA DE UESO STILTON",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/cucuruchos-de-espinacas-con-relleno-de-crema-de-ueso-stilton.png",
     "images": [
       "assets/img/recetas/cucuruchos-de-espinacas-con-relleno-de-crema-de-ueso-stilton.png"
@@ -25029,7 +25029,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Microondas",
       "Pasta"
     ],
@@ -25042,7 +25042,7 @@
     "title": "CUCURUCHOS DE TOMATE CON RELLENO DE GUACAMOLE",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/cucuruchos-de-tomate-con-relleno-de-guacamole.png",
     "images": [
       "assets/img/recetas/cucuruchos-de-tomate-con-relleno-de-guacamole.png"
@@ -25069,7 +25069,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Pasta"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -39168,7 +39168,7 @@
     "title": "RELLENO PARA FAJITAS EN AIR FRYER",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/relleno-para-fajitas-en-air-fryer.png",
     "images": [
       "assets/img/recetas/relleno-para-fajitas-en-air-fryer.png"
@@ -39199,7 +39199,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Carne",
       "Verduras"
     ],
@@ -45744,7 +45744,7 @@
     "title": "TOMATITOS RELLENOS DE PASTA DE ANCHOA",
     "category": "Salado",
     "subcategory": "Segundos",
-    "type": "Albondigas y rellenos",
+    "type": "Albóndigas y rellenos",
     "image": "assets/img/recetas/tomatitos-rellenos-de-pasta-de-anchoa.jpg",
     "images": [
       "assets/img/recetas/tomatitos-rellenos-de-pasta-de-anchoa.jpg"
@@ -45771,7 +45771,7 @@
     "tags": [
       "Salado",
       "Segundos",
-      "Albondigas y rellenos",
+      "Albóndigas y rellenos",
       "Pasta"
     ],
     "source": "RECETAS DE EVERNOTE.docx",

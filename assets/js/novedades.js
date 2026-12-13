@@ -134,8 +134,16 @@
     render();
   }
 
+  let previousFocus = null;
+
   function onKeydown(event) {
-    if (event.key === "Escape") {
+    if (event.key === "Tab" && root) {
+      const items = [...root.querySelectorAll("button:not([disabled]), a[href]")].filter((item) => item.offsetParent !== null);
+      const at = items.indexOf(document.activeElement);
+      const next = at < 0 ? 0 : (at + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+      event.preventDefault();
+      items[next]?.focus();
+    } else if (event.key === "Escape") {
       close();
     } else if (event.key === "ArrowRight") {
       go(1);
@@ -178,6 +186,7 @@
     document.body.classList.remove("tour-open");
     closing.classList.remove("is-visible");
     window.setTimeout(() => closing.remove(), 350);
+    previousFocus?.focus?.();
   }
 
   function open() {
@@ -185,6 +194,7 @@
       return;
     }
     index = 0;
+    previousFocus = document.activeElement;
     root = build();
     document.body.appendChild(root);
     document.body.classList.add("tour-open");

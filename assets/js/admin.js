@@ -25,11 +25,11 @@
     "Salsas y bases",
     "Pollo y aves",
     "Carnes",
-    "Albondigas y rellenos",
+    "Albóndigas y rellenos",
     "Pescados",
     "Mariscos",
     "Asados",
-    "Canapes",
+    "Canapés",
     "Croquetas y fritos",
     "Montaditos y pinchos",
     "Empanadillas y hojaldres",
@@ -45,7 +45,7 @@
     "Masas dulces",
     "Postres de fruta",
     "Bebidas dulces",
-    "Reposteria frita",
+    "Repostería frita",
     "Sin clasificar",
   ];
 
@@ -259,7 +259,12 @@
   function renderList() {
     const query = normalize(el.search.value.trim());
     const matches = state.recipes.filter((recipe) => recipeMatches(recipe, query) && recipeMatchesFilter(recipe));
-    const visible = matches.slice(0, 120);
+    const signature = `${query}|${el.filter?.value || ""}`;
+    if (signature !== state.listSignature) {
+      state.listSignature = signature;
+      state.listLimit = 120;
+    }
+    const visible = matches.slice(0, state.listLimit);
     el.sidebarStatus.textContent = `${matches.length} recetas en este filtro`;
     el.recipeList.innerHTML = visible.map((recipe) => `
       <button class="admin-recipe-item${recipe.id === state.selectedId ? " active" : ""}" type="button" data-recipe-id="${escapeHtml(recipe.id)}">
@@ -277,7 +282,9 @@
           recipe.type
         ].filter(Boolean).join(" · "))}</span>
       </button>
-    `).join("");
+    `).join("") + (matches.length > visible.length
+      ? `<button class="ghost-button admin-more" type="button" data-more>Ver más (quedan ${matches.length - visible.length})</button>`
+      : "");
   }
 
   function selectedRecipe() {
@@ -806,7 +813,9 @@
     } else if (state.expired) {
       text = "⚠️ La llave de publicación ha caducado o ya no vale. Pide a Alberto un enlace nuevo; tus cambios siguen guardados.";
     } else if (connected && count) {
-      text = `⚠️ Hay ${count === 1 ? "1 cambio" : `${count} cambios`} guardados en este navegador que todavía no están publicados.`;
+      text = count === 1
+        ? "⚠️ Hay 1 cambio guardado en este navegador que todavía no está publicado."
+        : `⚠️ Hay ${count} cambios guardados en este navegador que todavía no están publicados.`;
     } else if (connected) {
       text = "✅ Publicación automática activada: al pulsar «Guardar y publicar», tu cambio llega a la web en 1 o 2 minutos.";
     } else {
@@ -912,6 +921,11 @@
       renderList();
     });
     el.recipeList.addEventListener("click", (event) => {
+      if (event.target.closest("[data-more]")) {
+        state.listLimit += 120;
+        renderList();
+        return;
+      }
       const button = event.target.closest("[data-recipe-id]");
       if (button) {
         selectRecipe(button.dataset.recipeId);
