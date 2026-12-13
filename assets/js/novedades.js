@@ -207,7 +207,7 @@
     window.addEventListener("resize", onResize);
     render();
     window.requestAnimationFrame(() => {
-      root.classList.add("is-visible");
+      root?.classList.add("is-visible");
       root.querySelector(".tour-next").focus({ preventScroll: true });
     });
   }

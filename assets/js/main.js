@@ -919,14 +919,25 @@
     return items.sort((left, right) => recipePriority(right) - recipePriority(left));
   }
 
-  function renderPlannerRecipe(recipe) {
+  function renderPlannerRecipe(recipe, course) {
     if (!recipe) {
-      return '<span class="planner-missing">Falta marcar recetas</span>';
+      return `
+        <div class="plan-dish is-missing">
+          <span class="plan-thumb" aria-hidden="true">?</span>
+          <span class="plan-text"><small>${course}</small><strong>Sin plato</strong></span>
+        </div>
+      `;
     }
 
     return `
-      <a href="#receta/${encodeURIComponent(recipe.id)}">${escapeHtml(displayTitle(recipe.title))}</a>
-      <span>${escapeHtml(compactList([recipe.type, recipe.menuCandidate ? "Habitual" : "", recipe.featured ? "Destacada" : "", isFavorite(recipe.id) ? "Favorita" : ""]).join(" · "))}</span>
+      <a class="plan-dish" href="#receta/${encodeURIComponent(recipe.id)}">
+        <img class="plan-thumb" src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+        <span class="plan-text">
+          <small>${course}</small>
+          <strong>${escapeHtml(displayTitle(recipe.title))}</strong>
+          <em>${escapeHtml(recipe.type || "")}${isFavorite(recipe.id) ? ' <span class="plan-star" title="Favorita">★</span>' : ""}</em>
+        </span>
+      </a>
     `;
   }
 
@@ -956,7 +967,7 @@
 
     saveWeeklyPlan(firsts, seconds);
     renderWeeklyPlan(firsts, seconds);
-    describeWeeklyPlan(source, allowFallback, { trustedFirstCount, trustedSecondCount, firstsEnough, secondsEnough, usedFallback });
+    describeWeeklyPlan(source, allowFallback, { firstsEnough, secondsEnough, usedFallback });
   }
 
   function saveWeeklyPlan(firsts, seconds) {
@@ -982,31 +993,26 @@
   }
 
   function renderWeeklyPlan(firsts, seconds) {
+    const today = (new Date().getDay() + 6) % 7;
     elements.weeklyPlan.innerHTML = MENU_DAYS.map((day, index) => `
-      <article class="day-card">
-        <h3>${day}</h3>
-        <div>
-          <strong>Primero</strong>
-          ${renderPlannerRecipe(firsts[index])}
-        </div>
-        <div>
-          <strong>Segundo</strong>
-          ${renderPlannerRecipe(seconds[index])}
-        </div>
+      <article class="day-card${index === today ? " is-today" : ""}">
+        <h3>${day}${index === today ? " <span>Hoy</span>" : ""}</h3>
+        ${renderPlannerRecipe(firsts[index], "Primero")}
+        ${renderPlannerRecipe(seconds[index], "Segundo")}
       </article>
     `).join("");
+    elements.generatePlanButton.textContent = "Crear otro menú";
   }
 
   function describeWeeklyPlan(source, allowFallback, counts) {
-    const { trustedFirstCount, trustedSecondCount, firstsEnough, secondsEnough, usedFallback } = counts;
+    const { firstsEnough, secondsEnough, usedFallback } = counts;
     const status = [];
-    status.push(`Base usada: recetas ${sourceLabel(source)}.`);
-    status.push(`${trustedFirstCount}/7 primeros y ${trustedSecondCount}/7 segundos marcados en esa base.`);
-    if ((!firstsEnough || !secondsEnough) && !allowFallback) {
-      status.push("Marca más recetas como comida habitual en el editor, o activa completar con otras recetas saladas.");
-    }
-    if (usedFallback) {
-      status.push("He intentado completar el menú con recetas saladas no marcadas para evitar huecos.");
+    if (!firstsEnough || !secondsEnough) {
+      status.push(allowFallback
+        ? "No hay recetas saladas suficientes para llenar la semana."
+        : "Faltan platos para llenar la semana: marca más recetas como habituales o favoritas, o activa «Completar huecos».");
+    } else {
+      status.push(usedFallback ? "He rellenado los huecos con otras recetas saladas." : `Menú hecho con vuestras recetas ${sourceLabel(source)}.`);
     }
     elements.plannerStatus.textContent = status.join(" ");
   }

@@ -239,10 +239,6 @@ body {
   border-radius: 999px;
 }
 
-.day-card {
-  border-radius: 14px;
-}
-
 /* ---------- Tarjetas de receta ---------- */
 .recipe-grid {
   gap: 22px;
