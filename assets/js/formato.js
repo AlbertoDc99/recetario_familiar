@@ -47,7 +47,45 @@
     return (lineas || []).map(limpiarLinea).filter(Boolean);
   }
 
-  const api = { TAXONOMIA, subcategoriasDe, tiposDe, limpiarLinea, limpiarLineas };
+  // Los ingredientes por partes se editan como texto: una línea terminada en «:» abre una parte.
+  function ingredientesATexto(secciones, ingredientes) {
+    const partes = (secciones || []).filter((parte) => parte?.items?.length);
+    const suelta = (parte) => !parte.title || parte.title === "Otros";
+    if (!partes.length) {
+      return (ingredientes || []).join("\n");
+    }
+    if (partes.length === 1 && suelta(partes[0])) {
+      return partes[0].items.join("\n");
+    }
+    return partes
+      .map((parte, index) => {
+        const lineas = parte.items.join("\n");
+        return index === 0 && suelta(parte) ? lineas : `${String(parte.title || "Otros").replace(/:\s*$/, "")}:\n${lineas}`;
+      })
+      .join("\n\n");
+  }
+
+  function textoAIngredientes(texto) {
+    const lineas = String(texto ?? "").split(/\r?\n/).map(limpiarLinea).filter(Boolean);
+    const partes = [];
+    lineas.forEach((linea, index) => {
+      const siguiente = lineas[index + 1];
+      // Solo es un título si es corto y debajo tiene algo.
+      if (/:$/.test(linea) && linea.length <= 80 && siguiente && !/:$/.test(siguiente)) {
+        partes.push({ title: linea.replace(/\s*:$/, ""), items: [] });
+        return;
+      }
+      if (!partes.length) {
+        partes.push({ title: "Otros", items: [] });
+      }
+      partes[partes.length - 1].items.push(linea);
+    });
+    const ingredients = partes.flatMap((parte) => parte.items);
+    const conPartes = partes.some((parte) => parte.title !== "Otros");
+    return { ingredients, ingredientSections: conPartes ? partes : [] };
+  }
+
+  const api = { TAXONOMIA, subcategoriasDe, tiposDe, limpiarLinea, limpiarLineas, ingredientesATexto, textoAIngredientes };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
   } else {

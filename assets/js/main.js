@@ -3,6 +3,7 @@
 
   const DATA_URL = "assets/data/recipes.json";
   const Formato = window.RecetarioFormato;
+  const PAGE_SIZE = 30;
   const PLACEHOLDER_IMAGE = "assets/img/placeholder.jpg";
   const FAVORITES_KEY = "recetario_favorites_v1";
   const FAVORITES_PATH = "assets/data/favoritos.json";
@@ -409,6 +410,13 @@
       return matchesSearch && matchesQuick && matchesCategory && matchesSubcategory && matchesType;
     }).sort((left, right) => recipePriority(right) - recipePriority(left));
 
+    // Solo se vuelve al principio de la lista cuando cambian los filtros, no al marcar una favorita.
+    const signature = JSON.stringify(state.filters);
+    if (signature !== state.filterSignature) {
+      state.filterSignature = signature;
+      state.visible = PAGE_SIZE;
+    }
+
     renderCategoryFilters();
     renderSubcategoryFilters();
     renderTypeFilters();
@@ -420,7 +428,42 @@
     elements.visibleCount.textContent = singularPlural(state.filtered.length);
     elements.activeSummary.textContent = summaryText();
     elements.emptyState.hidden = state.filtered.length > 0;
-    elements.recipeGrid.innerHTML = state.filtered.map(renderCard).join("");
+    elements.recipeGrid.innerHTML = state.filtered.slice(0, state.visible).map(renderCard).join("");
+    updateMoreButton();
+  }
+
+  // Las recetas se van pintando por tandas: con cientos de golpe el móvil iba a tirones.
+  function updateMoreButton() {
+    const remaining = state.filtered.length - state.visible;
+    elements.moreButton.hidden = remaining <= 0;
+    elements.moreButton.textContent = `Ver más recetas (quedan ${Math.max(remaining, 0)})`;
+  }
+
+  function showMore() {
+    if (state.visible >= state.filtered.length) {
+      return;
+    }
+    const next = state.filtered.slice(state.visible, state.visible + PAGE_SIZE);
+    state.visible += PAGE_SIZE;
+    elements.recipeGrid.insertAdjacentHTML("beforeend", next.map(renderCard).join(""));
+    updateMoreButton();
+  }
+
+  function setupMoreButton() {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost-button more-button";
+    button.hidden = true;
+    button.addEventListener("click", showMore);
+    elements.recipeGrid.after(button);
+    elements.moreButton = button;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !elements.listView.hidden) {
+          showMore();
+        }
+      }, { rootMargin: "600px" }).observe(button);
+    }
   }
 
   function summaryText() {
@@ -527,6 +570,8 @@
   }
 
   function route() {
+    // El modo cocina es de la receta abierta: al salir de ella se apaga.
+    document.body.classList.remove("cooking-mode");
     const hash = decodeURIComponent(window.location.hash || "#listado");
     if (hash.startsWith("#receta/")) {
       const id = hash.replace("#receta/", "");
@@ -710,7 +755,8 @@
         title: section?.title || "",
         items: compactList(section?.items || []),
       }))
-      .filter((section) => section.items.length);
+      .filter((section) => section.items.length)
+      .map((section, index) => (index === 0 && section.title === "Otros" ? { ...section, title: "" } : section));
   }
 
   function renderIngredients(recipe) {
@@ -1240,6 +1286,7 @@
 
   function startApp() {
     cacheElements();
+    setupMoreButton();
     bindEvents();
     loadRecipes();
   }

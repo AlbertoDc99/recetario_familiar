@@ -855,3 +855,14 @@ body.tour-open {
     display: none !important;
   }
 }
+
+/* Botón para cargar la siguiente tanda de recetas. */
+.more-button {
+  display: block;
+  margin: 22px auto 0;
+  min-width: min(100%, 280px);
+}
+
+.more-button[hidden] {
+  display: none;
+}

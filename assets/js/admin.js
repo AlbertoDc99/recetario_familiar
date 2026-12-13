@@ -374,7 +374,7 @@
     setFieldValue("#field-servings", recipe.servings);
     setFieldValue("#field-image", recipe.image);
     setFieldValue("#field-images", imageList(recipe).join("\n"));
-    setFieldValue("#field-ingredients", (recipe.ingredients || []).join("\n"));
+    setFieldValue("#field-ingredients", Formato.ingredientesATexto(recipe.ingredientSections, recipe.ingredients));
     setFieldValue("#field-steps", (recipe.steps || []).join("\n"));
     setFieldValue("#field-notes", recipe.notes);
     setFieldValue("#field-tags", (recipe.tags || []).join(", "));
@@ -478,42 +478,12 @@
     return nextPreparation;
   }
 
-  function syncIngredientSections(sections, ingredients) {
-    if (!Array.isArray(sections) || !sections.length) {
-      return [];
-    }
-
-    const nextIngredients = compactList(ingredients);
-    let itemIndex = 0;
-    const nextSections = sections.map((section) => {
-      const previousItems = Array.isArray(section?.items) ? section.items : [];
-      const itemCount = previousItems.length;
-      const items = nextIngredients.slice(itemIndex, itemIndex + itemCount);
-      itemIndex += itemCount;
-      return {
-        title: section?.title || "",
-        items,
-      };
-    }).filter((section) => section.items.length);
-
-    if (itemIndex < nextIngredients.length) {
-      const extras = nextIngredients.slice(itemIndex);
-      if (nextSections.length) {
-        nextSections[nextSections.length - 1].items.push(...extras);
-      } else {
-        nextSections.push({ title: "Otros", items: extras });
-      }
-    }
-
-    return nextSections;
-  }
-
   function formRecipe() {
     const current = selectedRecipe() || {};
     const title = el.title.value.trim();
     const id = uniqueSlug(el.id.value.trim() || title, current.id === TEMP_ID ? "" : current.id);
     const { main: mainImage, all: images } = formImages();
-    const ingredients = Formato.limpiarLineas(linesFromTextarea(el.ingredients.value));
+    const { ingredients, ingredientSections } = Formato.textoAIngredientes(el.ingredients.value);
     const steps = Formato.limpiarLineas(linesFromTextarea(el.steps.value));
     return {
       ...current,
@@ -528,7 +498,7 @@
       difficulty: el.difficulty.value.trim(),
       servings: el.servings.value.trim(),
       ingredients,
-      ingredientSections: syncIngredientSections(current.ingredientSections, ingredients),
+      ingredientSections,
       steps,
       preparation: syncPreparation(current.preparation, steps),
       notes: el.notes.value.trim(),
