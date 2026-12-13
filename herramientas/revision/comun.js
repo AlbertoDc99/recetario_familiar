@@ -23,6 +23,7 @@ function aFicha(receta) {
     title: receta.title,
     category: receta.category,
     type: receta.type,
+    servings: receta.servings || "",
     ingredientSections: partes.length
       ? partes.map((p) => ({ title: p.title === "Otros" ? "" : p.title || "", items: p.items }))
       : [{ title: "", items: receta.ingredients || [] }],
@@ -38,6 +39,7 @@ const textoDe = (ficha) => [
   ...ficha.ingredientSections.flatMap((p) => [p.title, ...p.items]),
   ...ficha.preparation.map((b) => b.text || ""),
   ficha.notes,
+  ficha.servings || "",
 ].join("\n");
 
 module.exports = { F, RAIZ, DATOS, TRABAJO, leerRecetas, leer, escribir, huella, aFicha, pasos, textoDe };

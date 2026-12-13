@@ -29,7 +29,9 @@ function validar(original, propuesta) {
   const a = contar(numeros(antes));
   const d = contar(numeros(despues));
   const perdidos = [...a.keys()].filter((n) => !d.has(n));
-  const inventados = [...d.keys()].filter((n) => !a.has(n));
+  // Las cifras recuperadas del Word no son inventadas.
+  const delWord = new Set(numeros([...(original.soloEnWord || []), ...(original.word || [])].join("\n")));
+  const inventados = [...d.keys()].filter((n) => !a.has(n) && !delWord.has(n));
   if (perdidos.length) graves.push(`cifras que desaparecen: ${perdidos.join(", ")}`);
   if (inventados.length) graves.push(`cifras que no estaban: ${inventados.join(", ")}`);
 
@@ -63,6 +65,7 @@ if (require.main === module) {
     const o = originales.get(p.id);
     resultado[p.id] = o ? validar(o, p) : { graves: ["id desconocido"], avisos: [] };
     originales.delete(p.id);
+    if (p.sinCambios) delete resultado[p.id];
   }
   for (const id of originales.keys()) resultado[id] = { graves: ["sin propuesta"], avisos: [] };
   escribir(`validacion-${propuesta.replace(/\.json$/, "")}.json`, resultado);

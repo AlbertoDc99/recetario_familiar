@@ -25,7 +25,8 @@ Criterio único para todas las recetas, venga de donde venga el texto. Lo siguen
 ## Notas
 - Lo que no es ingrediente ni paso: presentación, procedencia, variantes, enlaces de vídeo, comentarios personales.
 - Los comentarios personales se conservan con sus palabras.
-- El relleno publicitario de páginas web («una receta muy fácil que te encantará…») se puede quitar, y se indica en los cambios.
+- El relleno copiado de blogs y redes se quita: publicidad («una receta muy fácil que te encantará…»), tiendas y precios, despedidas, etiquetas de Instagram, historia del plato. Se conservan trucos, variantes, conservación y con qué servirlo.
+- Las raciones van en el campo «raciones» (`servings`), no en las notas.
 
 ## Cuándo es una duda (la decide una persona)
 - Se menciona un ingrediente en los pasos que no está en la lista, o al revés.

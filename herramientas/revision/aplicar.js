@@ -33,6 +33,7 @@ const recetas = leerRecetas().map((receta) => {
     steps: pasos(p),
     preparation: rica ? p.preparation : [],
     notes: p.notes,
+    servings: receta.servings || p.servings || "",
   };
 });
 
