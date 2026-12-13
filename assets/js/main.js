@@ -6,6 +6,10 @@
   const PAGE_SIZE = 30;
   const PLACEHOLDER_IMAGE = "assets/img/placeholder.jpg";
   const PLAN_KEY = "recetario_menu_v1";
+  const HABITUAL_KEY = "recetario_habituales_v1";
+  // Lo que ya se ha publicado se sigue aplicando un rato, hasta que la web se actualiza.
+  const HABITUAL_MEMORY_MS = 30 * 60 * 1000;
+  const HABITUAL_ICON = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18M18 21V3c-2.2 1-3.5 4-3.5 7.5 0 2 .9 3 3.5 3"/></svg>';
   const FAVORITES_KEY = "recetario_favorites_v1";
   const FAVORITES_PATH = "assets/data/favoritos.json";
   const FAVORITES_DIRTY_KEY = "recetario_favorites_dirty_v1";
@@ -299,6 +303,89 @@
     }
   }
 
+  function habitualChanges() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(HABITUAL_KEY) || "{}");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveHabitualChanges(changes) {
+    try {
+      localStorage.setItem(HABITUAL_KEY, JSON.stringify(changes));
+    } catch {
+      // Sin espacio: la marca dura lo que la visita.
+    }
+  }
+
+  function applyHabitualChanges() {
+    const changes = habitualChanges();
+    Object.entries(changes).forEach(([id, change]) => {
+      if (change.sent && Date.now() - change.sent > HABITUAL_MEMORY_MS) {
+        delete changes[id];
+        return;
+      }
+      const recipe = state.recipes.find((item) => item.id === id);
+      if (recipe) {
+        recipe.menuCandidate = change.value;
+      }
+    });
+    saveHabitualChanges(changes);
+    if (Object.values(changes).some((change) => !change.sent)) {
+      pushHabituales();
+    }
+  }
+
+  let habitualTimer = null;
+
+  function toggleHabitual(recipe) {
+    recipe.menuCandidate = !recipe.menuCandidate;
+    searchCache.delete(recipe);
+    saveHabitualChanges({ ...habitualChanges(), [recipe.id]: { value: recipe.menuCandidate, sent: 0 } });
+    window.clearTimeout(habitualTimer);
+    habitualTimer = window.setTimeout(pushHabituales, 2500);
+  }
+
+  async function pushHabituales() {
+    if (!Sync?.isConnected()) {
+      return;
+    }
+    const pending = Object.fromEntries(Object.entries(habitualChanges()).filter(([, change]) => !change.sent));
+    if (!Object.keys(pending).length) {
+      return;
+    }
+    try {
+      await Sync.updateJson(DATA_URL, (remote) => {
+        if (!Array.isArray(remote) || !remote.length) {
+          throw new Error("El recetario publicado no se ha podido leer.");
+        }
+        return remote.map((recipe) => (Object.hasOwn(pending, recipe.id) ? { ...recipe, menuCandidate: pending[recipe.id].value } : recipe));
+      }, "Actualizar comidas habituales (desde la web)");
+      const changes = habitualChanges();
+      Object.entries(pending).forEach(([id, change]) => {
+        if (changes[id]?.value === change.value) {
+          changes[id].sent = Date.now();
+        }
+      });
+      saveHabitualChanges(changes);
+    } catch (error) {
+      // Se reintenta en la próxima visita; mientras tanto queda marcada en este dispositivo.
+    }
+  }
+
+  function habitualButton(recipe, variant) {
+    const active = Boolean(recipe.menuCandidate);
+    const label = active ? "Quitar de habituales" : "Marcar como habitual";
+    const text = variant === "detail" ? `<span>${active ? "Habitual" : "Marcar habitual"}</span>` : "";
+    return `
+      <button class="favorite-button habitual-button ${variant === "detail" ? "detail-favorite" : ""}" type="button" data-habitual-id="${escapeHtml(recipe.id)}" aria-pressed="${active}" aria-label="${label}" title="${label}">
+        ${HABITUAL_ICON}${text}
+      </button>
+    `;
+  }
+
   function recipePriority(recipe) {
     return (recipe.menuCandidate ? 4 : 0) + (isFavorite(recipe.id) ? 2 : 0) + (recipe.featured ? 1 : 0);
   }
@@ -346,6 +433,8 @@
       loadFavorites();
       state.loaded = true;
       renderFilters();
+      applyFilters();
+      applyHabitualChanges();
       applyFilters();
       restoreWeeklyPlan();
       route();
@@ -550,6 +639,7 @@
     return `
       <article class="recipe-card cat-${categorySlug(recipe.category)}${isFavorite(recipe.id) ? " is-favorite" : ""}">
         ${favoriteButton(recipe, "card")}
+        ${habitualButton(recipe, "card")}
         <a class="card-link" href="#receta/${encodeURIComponent(recipe.id)}">
           <div class="card-photo">
             <img class="card-image" src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
@@ -660,6 +750,7 @@
       <div class="detail-actions">
         <button class="back-button" type="button" data-back-to-list>Volver al listado</button>
         ${favoriteButton(recipe, "detail")}
+        ${habitualButton(recipe, "detail")}
         <button class="ghost-button cooking-toggle" type="button" data-cooking-mode>Modo cocina</button>
         <a class="ghost-button edit-link" href="admin.html#editar/${encodeURIComponent(recipe.id)}">✏️ Editar receta</a>
       </div>
@@ -954,15 +1045,67 @@
     return "habituales, destacadas y favoritas";
   }
 
+  function dishFamily(recipe) {
+    const title = normalize(recipe?.title);
+    if (recipe?.type === "Arroces" || /\b(arroz|paella|risotto|fideua)\b/.test(title)) {
+      return "arroz";
+    }
+    if (recipe?.type === "Pasta" || /\b(espaguetis?|macarrones|tallarines|noodles|fideos|lasana|canelones|noquis|raviolis)\b/.test(title)) {
+      return "pasta";
+    }
+    if (recipe?.type === "Legumbres" || /\b(lentejas|garbanzos|alubias|fabes)\b/.test(title)) {
+      return "legumbre";
+    }
+    return "";
+  }
+
+  // Se prueban muchas semanas y se queda la que menos repite.
+  function buildWeek(source, allowFallback) {
+    let best = null;
+    for (let attempt = 0; attempt < 400; attempt += 1) {
+      const firsts = randomOrder(plannerPool("Primeros", source, allowFallback));
+      const seconds = randomOrder(plannerPool("Segundos", source, allowFallback));
+      let score = 0;
+      for (let day = 0; day < MENU_DAYS.length; day += 1) {
+        if (dishFamily(firsts[day]) && dishFamily(seconds[day])) {
+          score += 100;
+        }
+        [firsts, seconds].forEach((list) => {
+          const family = dishFamily(list[day]);
+          if (day && family && family === dishFamily(list[day - 1])) {
+            score += 1;
+          }
+        });
+      }
+      if (!best || score < best.score) {
+        best = { firsts, seconds, score };
+      }
+      if (!score) {
+        break;
+      }
+    }
+    // Si no hay forma de evitarlo, mejor dejar el hueco que poner dos arroces.
+    best.seconds = best.seconds.map((recipe, day) => (dishFamily(recipe) && dishFamily(best.firsts[day]) ? null : recipe));
+    return best;
+  }
+
+  function randomOrder(items) {
+    const list = [...items];
+    for (let index = list.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [list[index], list[swap]] = [list[swap], list[index]];
+    }
+    return list;
+  }
+
   function generateWeeklyPlan() {
     const source = elements.plannerSource.value;
     const allowFallback = elements.plannerAllowFallback.checked;
     const trustedFirstCount = plannerTrustedPool("Primeros", source).length;
     const trustedSecondCount = plannerTrustedPool("Segundos", source).length;
-    const firsts = plannerPool("Primeros", source, allowFallback);
-    const seconds = plannerPool("Segundos", source, allowFallback);
-    const firstsEnough = firsts.length >= MENU_DAYS.length;
-    const secondsEnough = seconds.length >= MENU_DAYS.length;
+    const { firsts, seconds } = buildWeek(source, allowFallback);
+    const firstsEnough = firsts.filter(Boolean).length >= MENU_DAYS.length;
+    const secondsEnough = seconds.filter(Boolean).length >= MENU_DAYS.length;
     const usedFallback = allowFallback && (trustedFirstCount < MENU_DAYS.length || trustedSecondCount < MENU_DAYS.length);
 
     saveWeeklyPlan(firsts, seconds);
@@ -972,7 +1115,7 @@
 
   function saveWeeklyPlan(firsts, seconds) {
     try {
-      localStorage.setItem(PLAN_KEY, JSON.stringify({ firsts: firsts.map((r) => r.id), seconds: seconds.map((r) => r.id) }));
+      localStorage.setItem(PLAN_KEY, JSON.stringify({ firsts: firsts.map((r) => r?.id), seconds: seconds.map((r) => r?.id) }));
     } catch {
       // Sin espacio: el menú dura lo que la visita.
     }
@@ -1289,6 +1432,22 @@
     elements.generatePlanButton.addEventListener("click", generateWeeklyPlan);
 
     document.addEventListener("click", (event) => {
+      const habitual = event.target.closest("[data-habitual-id]");
+      if (habitual) {
+        event.preventDefault();
+        const recipe = state.recipes.find((item) => item.id === habitual.dataset.habitualId);
+        toggleHabitual(recipe);
+        // Solo se repinta esa tarjeta o ese botón: reordenar la lista la haría saltar de sitio.
+        const card = habitual.closest(".recipe-card");
+        if (card) {
+          card.outerHTML = renderCard(recipe);
+        } else {
+          habitual.outerHTML = habitualButton(recipe, "detail");
+        }
+        renderDailyRecipes();
+        return;
+      }
+
       const favorite = event.target.closest("[data-favorite-id]");
       if (favorite) {
         event.preventDefault();

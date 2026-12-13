@@ -208,7 +208,7 @@
     render();
     window.requestAnimationFrame(() => {
       root?.classList.add("is-visible");
-      root.querySelector(".tour-next").focus({ preventScroll: true });
+      root?.querySelector(".tour-next").focus({ preventScroll: true });
     });
   }
 

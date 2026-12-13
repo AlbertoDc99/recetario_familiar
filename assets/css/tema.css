@@ -322,6 +322,28 @@ body {
   color: var(--mustard);
 }
 
+/* Comida habitual: junto a la estrella, en verde cuando está marcada. */
+.recipe-card > .habitual-button {
+  right: 58px;
+}
+
+.habitual-button[aria-pressed="true"],
+.habitual-button.favorite-button[aria-pressed="true"] {
+  border-color: var(--olive-dark);
+  background: var(--olive-dark);
+  color: #fff;
+}
+
+@media (pointer: coarse) {
+  .recipe-card > .favorite-button {
+    min-width: 44px;
+  }
+
+  .recipe-card > .habitual-button {
+    right: 64px;
+  }
+}
+
 .pill {
   background: #f6efe0;
 }
