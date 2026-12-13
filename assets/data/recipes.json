@@ -22164,8 +22164,8 @@
     "id": "arroz-con-gambas-y-almejas",
     "title": "ARROZ CON GAMBAS Y ALMEJAS",
     "category": "Salado",
-    "subcategory": "Segundos",
-    "type": "Mariscos",
+    "subcategory": "Primeros",
+    "type": "Arroces",
     "image": "assets/img/recetas/arroz-con-gambas-y-almejas.jpg",
     "images": [
       "assets/img/recetas/arroz-con-gambas-y-almejas.jpg"
@@ -22204,8 +22204,8 @@
     "notes": "",
     "tags": [
       "Salado",
-      "Segundos",
-      "Mariscos",
+      "Primeros",
+      "Arroces",
       "Arroz",
       "Pescado"
     ],
@@ -32643,8 +32643,8 @@
     "id": "espaguetis-a-la-marinera-con-gambas-y-mejillones",
     "title": "ESPAGUETIS A LA MARINERA CON GAMBAS Y MEJILLONES",
     "category": "Salado",
-    "subcategory": "Segundos",
-    "type": "Mariscos",
+    "subcategory": "Primeros",
+    "type": "Pasta",
     "image": "assets/img/recetas/espaguetis-a-la-marinera-con-gambas-y-mejillones.png",
     "images": [
       "assets/img/recetas/espaguetis-a-la-marinera-con-gambas-y-mejillones.png"
@@ -32689,8 +32689,7 @@
     "notes": "",
     "tags": [
       "Salado",
-      "Segundos",
-      "Mariscos",
+      "Primeros",
       "Pasta",
       "Carne",
       "Verduras"
@@ -33080,8 +33079,8 @@
     "id": "espaguetis-con-mejillones-y-gambas",
     "title": "ESPAGUETIS CON MEJILLONES Y GAMBAS",
     "category": "Salado",
-    "subcategory": "Segundos",
-    "type": "Mariscos",
+    "subcategory": "Primeros",
+    "type": "Pasta",
     "image": "assets/img/recetas/espaguetis-con-mejillones-y-gambas.jpg",
     "images": [
       "assets/img/recetas/espaguetis-con-mejillones-y-gambas.jpg"
@@ -33113,8 +33112,7 @@
     "notes": "Si los quieres «a la diabla», añade una guindilla al rehogar la cebolla.",
     "tags": [
       "Salado",
-      "Segundos",
-      "Mariscos",
+      "Primeros",
       "Pasta"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -49648,8 +49646,8 @@
     "id": "salmon-lasana-de",
     "title": "SALMÓN (LASAÑA DE)",
     "category": "Salado",
-    "subcategory": "Segundos",
-    "type": "Pescados",
+    "subcategory": "Primeros",
+    "type": "Pasta",
     "image": "assets/img/recetas/salmon-lasana-de.jpg",
     "images": [
       "assets/img/recetas/salmon-lasana-de.jpg"
@@ -49678,10 +49676,9 @@
     "notes": "",
     "tags": [
       "Salado",
-      "Segundos",
-      "Pescados",
-      "Horno",
+      "Primeros",
       "Pasta",
+      "Horno",
       "Pescado"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -49694,8 +49691,8 @@
     "id": "salmon-lasana-de-otra",
     "title": "SALMÓN (LASAÑA DE) (otra)",
     "category": "Salado",
-    "subcategory": "Segundos",
-    "type": "Pescados",
+    "subcategory": "Primeros",
+    "type": "Pasta",
     "image": "assets/img/recetas/salmon-lasana-de-otra.jpg",
     "images": [
       "assets/img/recetas/salmon-lasana-de-otra.jpg"
@@ -49734,10 +49731,9 @@
     "notes": "",
     "tags": [
       "Salado",
-      "Segundos",
-      "Pescados",
-      "Horno",
+      "Primeros",
       "Pasta",
+      "Horno",
       "Pescado"
     ],
     "source": "RECETAS DE EVERNOTE.docx",
@@ -55201,8 +55197,8 @@
     "id": "tallarines-salteados-chinos",
     "title": "TALLARINES SALTEADOS CHINOS",
     "category": "Salado",
-    "subcategory": "Segundos",
-    "type": "Carnes",
+    "subcategory": "Primeros",
+    "type": "Pasta",
     "image": "assets/img/recetas/tallarines-salteados-chinos.png",
     "images": [
       "assets/img/recetas/tallarines-salteados-chinos.png"
@@ -55238,8 +55234,7 @@
     "notes": "",
     "tags": [
       "Salado",
-      "Segundos",
-      "Carnes",
+      "Primeros",
       "Pasta",
       "Carne"
     ],
