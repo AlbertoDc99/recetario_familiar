@@ -3,9 +3,7 @@
 
   const DATA_URL = "assets/data/recipes.json";
   const DATA_PATH = "assets/data/recipes.json";
-  const CHANGES_KEY = "recetario_editor_changes_v3";
-  const LEGACY_DRAFT_KEY = "recetario_editor_draft_v2";
-  const LEGACY_SESSION_KEY = "recetario_editor_draft_v1";
+  const CHANGES_KEY = "recetario_editor_changes_v4";
   const PLACEHOLDER_IMAGE = "assets/img/placeholder.jpg";
   const IMAGE_DIR = "assets/img/recetas";
   const MAX_IMAGE_SIDE = 1400;
@@ -169,36 +167,6 @@
     state.changes.deletes = state.changes.deletes.filter((id) => baseById.has(id));
   }
 
-  // Convierte el borrador antiguo (lista completa de recetas) en la lista de cambios actual.
-  function migrateLegacyDraft() {
-    const raw = localStorage.getItem(LEGACY_DRAFT_KEY) || sessionStorage.getItem(LEGACY_SESSION_KEY);
-    if (!raw) {
-      return;
-    }
-    try {
-      const draft = JSON.parse(raw);
-      const baseById = new Map(state.base.map((recipe) => [recipe.id, recipe]));
-      const draftIds = new Set(draft.map((recipe) => recipe.id));
-      draft.forEach((recipe) => {
-        const normalized = normalizeRecipe(recipe);
-        const published = baseById.get(recipe.id);
-        if (!published || JSON.stringify(published) !== JSON.stringify(normalized)) {
-          state.changes.upserts[recipe.id] = normalized;
-        }
-      });
-      state.base.forEach((recipe) => {
-        if (!draftIds.has(recipe.id) && !state.changes.deletes.includes(recipe.id)) {
-          state.changes.deletes.push(recipe.id);
-        }
-      });
-      persistChanges();
-    } catch (error) {
-      // Borrador ilegible: se descarta.
-    }
-    localStorage.removeItem(LEGACY_DRAFT_KEY);
-    sessionStorage.removeItem(LEGACY_SESSION_KEY);
-  }
-
   function recompute() {
     const list = applyChanges(state.base, state.changes);
     state.recipes = state.unsaved ? [state.unsaved, ...list] : list;
@@ -226,7 +194,6 @@
   async function loadRecipes() {
     state.base = (await loadPublished()).map(normalizeRecipe);
     state.changes = loadStoredChanges();
-    migrateLegacyDraft();
     pruneChanges();
     persistChanges();
     recompute();
@@ -717,6 +684,28 @@
     return used;
   }
 
+  // Freno de seguridad: en el uso normal se publica una receta cada vez.
+  const MAX_UPSERTS = 25;
+  const MAX_DELETES = 5;
+
+  function confirmBatch() {
+    const changed = Object.values(state.changes.upserts).map((recipe) => recipe.title);
+    const removed = state.changes.deletes.map((id) => state.base.find((recipe) => recipe.id === id)?.title || id);
+    if (changed.length > MAX_UPSERTS || removed.length > MAX_DELETES) {
+      Sync.toast(`Hay demasiados cambios de golpe (${changed.length} recetas y ${removed.length} borrados). No se publica nada: avisa a Alberto.`, "error");
+      return false;
+    }
+    if (changed.length + removed.length <= 1) {
+      return true;
+    }
+    const lines = [
+      ...changed.slice(0, 10).map((title) => `• Guardar: ${title}`),
+      ...removed.map((title) => `• ELIMINAR: ${title}`),
+      ...(changed.length > 10 ? [`… y ${changed.length - 10} recetas más`] : []),
+    ];
+    return window.confirm(`Se van a publicar estos cambios:\n\n${lines.join("\n")}\n\n¿Publicar?`);
+  }
+
   async function publish(customMessage) {
     if (state.publishing) {
       return false;
@@ -729,6 +718,10 @@
     if (!pendingCount() && !state.pendingImages.size) {
       Sync.toast("No hay nada nuevo que publicar.");
       return true;
+    }
+
+    if (!confirmBatch()) {
+      return false;
     }
 
     state.publishing = true;
@@ -745,7 +738,13 @@
         state.pendingImages.delete(path);
       }
 
-      const result = await Sync.updateJson(DATA_PATH, (remote) => applyChanges(Array.isArray(remote) ? remote : [], snapshot), message);
+      const result = await Sync.updateJson(DATA_PATH, (remote) => {
+        // Si no se puede leer el recetario actual, mejor no escribir nada que dejarlo a medias.
+        if (!Array.isArray(remote) || !remote.length) {
+          throw new Error("El recetario publicado no se ha podido leer.");
+        }
+        return applyChanges(remote, snapshot);
+      }, message);
       state.base = result.data.map(normalizeRecipe);
       // Quita solo lo que se acaba de publicar (por si se guardó algo más mientras tanto).
       Object.keys(snapshot.upserts).forEach((id) => {

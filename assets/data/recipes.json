@@ -1,19 +1,34 @@
 [
   {
-    "id": "probando-borrar-luego",
-    "title": "Probando, borrar luego",
+    "id": "lomo-con-leche",
+    "title": "Lomo con leche",
     "category": "Salado",
-    "subcategory": "Elaborados",
-    "type": "Montaditos y pinchos",
+    "subcategory": "Segundos",
+    "type": "Sin clasificar",
     "image": "",
     "images": [],
-    "time": "",
-    "difficulty": "",
+    "time": "10 minutos",
+    "difficulty": "Ninguna",
     "servings": "",
     "ingredients": [
-      "Probando nueva función"
+      "Trozo de lomo",
+      "Aceite 20 grs.",
+      "Leche (la que pida)",
+      "Pimienta molida",
+      "Pimienta en grano 15",
+      "clavo 4",
+      "Sal"
     ],
-    "steps": [],
+    "steps": [
+      "Se limpia bien la carne de grasas.",
+      "Se salpimenta la carne.",
+      "Se sofríe en una cazuela con un poco de aceite.",
+      "En la misma cazuela donde se ha sofrito la carne se le añade la leche hasta que la cubra por la mitad.",
+      "Se pone a fuego medio bajo sin tapar del todo.",
+      "Se le da la vuelta a la carne a la media hora.",
+      "Cuando se vea que va estando (alrededor de una hora) se pincha, si se ve que sale el jugo demasiado rosa se deja otro poco al fuego.",
+      "Se saca, se deja que se enfríe y se corta en filetes"
+    ],
     "notes": "",
     "tags": [],
     "source": "Edición manual",
@@ -29579,7 +29594,7 @@
       "Si la salsa ha quedado un poco líquida, programar 5 minutos más a la misma temperatura y velocidad (retirar el cubilete y en su lugar poner el cestillo sobre la tapa, apoyado en sus 4 patitas, para que no salpique). Retirar y reservar.",
       "Precalentar el horno a 180º.",
       "Poner en una fuente una capa de placas de lasaña, cubrir con parte de la salsa preparada e ir haciendo capas hasta terminar con una capa de placas de lasaña.",
-      "Sin lavar el vaso hacer la bechamel y cubrir con ella la lasaña. Espolvorear con queso rallado y hornear durante 15 minutos. Gratinar hasta que esté dorada."
+      "Sin lavar el vaso hacer la bechamel y cubrir con ella la lasaña. Espolvorear con queso rallado y hornear durante 15 minutos. Gratinar hasta que esté dorada. (la receta es la de Bechamel de cobertura)"
     ],
     "notes": "",
     "tags": [
