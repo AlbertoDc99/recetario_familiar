@@ -5,8 +5,10 @@
     "category": "Salado",
     "subcategory": "Segundos",
     "type": "Sin clasificar",
-    "image": "",
-    "images": [],
+    "image": "assets/img/recetas/lomo-con-leche-mxqqmad51.jpg",
+    "images": [
+      "assets/img/recetas/lomo-con-leche-mxqqmad51.jpg"
+    ],
     "time": "10 minutos",
     "difficulty": "Ninguna",
     "servings": "",
@@ -26,10 +28,10 @@
       "Dar la vuelta a la carne a la media hora. Cuando se vea que va estando (alrededor de una hora), pincharla; si sale el jugo demasiado rosa, dejarla otro poco al fuego.",
       "Sacar la carne, dejar que se enfríe y cortarla en filetes."
     ],
-    "notes": "",
+    "notes": "Yo la acompaño de huevo duro partido por la mitad para cada comensal",
     "tags": [],
     "source": "Edición manual",
-    "menuCandidate": false,
+    "menuCandidate": true,
     "featured": false,
     "needsReview": false,
     "needsImageReview": true,
