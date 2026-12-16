@@ -1,5 +1,38 @@
 [
   {
+    "id": "asadillo-para-vagos",
+    "title": "Asadillo para vagos",
+    "category": "Salado",
+    "subcategory": "Primeros",
+    "type": "Verduras y hortalizas",
+    "image": "",
+    "images": [],
+    "time": "15 minutos",
+    "difficulty": "Ninguna",
+    "servings": "4",
+    "ingredients": [
+      "2 bandejas de pimientos asados de Mercadona de 200 grs",
+      "1 bote de tomate triturado de 400 grs",
+      "20 grs de aceite",
+      "2 dientes de ajo (o ajo congelado)",
+      "cominos si te gustan"
+    ],
+    "steps": [
+      "Se pone en la olla o cazuela el aceite, cuando esté caliente se añaden los pimientos, que den un hervor para que el aceite coja el gustito de los pimientos.",
+      "Al rato se añade el tomate, que dé un hervor con todo junto.",
+      "Se añaden los ajos, la sal y los cominos"
+    ],
+    "notes": "Yo lo presento siempre con huevo duro partido por la mitad para cada comensal",
+    "tags": [],
+    "source": "Edición manual",
+    "menuCandidate": false,
+    "featured": false,
+    "needsReview": false,
+    "needsImageReview": true,
+    "ingredientSections": [],
+    "preparation": []
+  },
+  {
     "id": "lomo-con-leche",
     "title": "Lomo con leche",
     "category": "Salado",
