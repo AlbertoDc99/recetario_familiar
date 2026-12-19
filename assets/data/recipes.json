@@ -22425,7 +22425,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "arroz-de-guarnicion",
