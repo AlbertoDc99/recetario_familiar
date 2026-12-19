@@ -23612,7 +23612,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "berenjenas-al-ajillo",
