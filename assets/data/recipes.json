@@ -22602,7 +22602,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "otra-receta-de-arroz-meloso",
