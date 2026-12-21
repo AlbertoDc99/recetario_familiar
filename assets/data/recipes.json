@@ -32641,7 +32641,8 @@
           "Mayonesa"
         ]
       }
-    ]
+    ],
+    "menuCandidate": true
   },
   {
     "id": "ensaladilla-rusa-picas",
@@ -45080,7 +45081,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "pollo-a-la-miel-con-menta",
@@ -45965,7 +45967,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "pollo-con-zanahorias",
