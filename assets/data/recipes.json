@@ -45878,7 +45878,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "pollo-con-pesto-al-horno-con-queso-feta-y-aceitunas",
@@ -46441,7 +46442,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "pollo-estilo-tikka-masala",
@@ -46487,7 +46489,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "pollo-frito-estilo-chino-con-arroz",
@@ -46847,7 +46850,8 @@
         "type": "step",
         "text": "Añadir el pollo y dejar que se dore por todas sus caras, unos cinco minutos. Agregar la salsa teriyaki y cocinar durante quince minutos. Apagar el fuego cuando el pollo esté brillante y la salsa casi se haya consumido."
       }
-    ]
+    ],
+    "menuCandidate": true
   },
   {
     "id": "pollo-trampo",
