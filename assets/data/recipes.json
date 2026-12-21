@@ -35895,7 +35895,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "langostinos-con-salsa-al-oporto-y-chocolate",
