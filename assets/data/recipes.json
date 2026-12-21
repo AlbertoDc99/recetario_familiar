@@ -34245,7 +34245,7 @@
       "500 g de carne picada de cerdo y ternera",
       "2 huevos",
       "100 ml de leche",
-      "100 g de pan rallado",
+      "100 g de pan o pan rallado",
       "2 dientes de ajo",
       "Unas ramas de perejil fresco",
       "Harina para rebozar",
@@ -34264,9 +34264,13 @@
       "Pan rallado"
     ],
     "steps": [
-      "Poner en un bol la carne, los ajos muy picados, los huevos, una pizca de sal, la leche, el pan rallado y el perejil picado. Mezclar bien y dejar reposar unos 15 minutos para que el pan se impregne bien.",
+      "Poner en un bol lel pan con la leche.",
+      "Poner en otro bol la carne, los ajos muy picados, los huevos, una pizca de sal y el perejil picado.",
+      "Añadir el pan cuando la leche se haya absorbido por el pan",
+      "Mezclar bien y dejar reposar unos 15 minutos para que el pan se impregne bien.",
       "Formar bolas de masa del tamaño que se prefiera y colocarlas encima de la harina. Aplastar cada bola y moldearla en forma de filete o hamburguesa, rebozándola en harina por las dos caras.",
       "Freír en abundante aceite hasta que se doren por los dos lados y retirar a un plato sobre papel absorbente. Servir con ensalada o la guarnición que más guste.",
+      "Otra versión:",
       "Poner la leche, el ajo, el perejil y la nuez moscada y echar pan a ojo, hasta que esté blando.",
       "Salpimentar la carne y, cuando el pan se haya deshecho, añadírselo. Admite muchas especias: en crudo tiene que quedar más bien fuertecito, porque luego pierde algo de sabor.",
       "Cuando ya esté todo junto, añadir el huevo y dejarlo reposar durante un buen rato (incluso un par de horas).",
@@ -34289,7 +34293,19 @@
       },
       {
         "type": "step",
-        "text": "Poner en un bol la carne, los ajos muy picados, los huevos, una pizca de sal, la leche, el pan rallado y el perejil picado. Mezclar bien y dejar reposar unos 15 minutos para que el pan se impregne bien."
+        "text": "Poner en un bol lel pan con la leche."
+      },
+      {
+        "type": "step",
+        "text": "Poner en otro bol la carne, los ajos muy picados, los huevos, una pizca de sal y el perejil picado."
+      },
+      {
+        "type": "step",
+        "text": "Añadir el pan cuando la leche se haya absorbido por el pan"
+      },
+      {
+        "type": "step",
+        "text": "Mezclar bien y dejar reposar unos 15 minutos para que el pan se impregne bien."
       },
       {
         "type": "step",
@@ -34302,6 +34318,10 @@
       {
         "type": "heading",
         "text": "Otra versión"
+      },
+      {
+        "type": "step",
+        "text": "Otra versión:"
       },
       {
         "type": "step",
@@ -34331,7 +34351,7 @@
           "500 g de carne picada de cerdo y ternera",
           "2 huevos",
           "100 ml de leche",
-          "100 g de pan rallado",
+          "100 g de pan o pan rallado",
           "2 dientes de ajo",
           "Unas ramas de perejil fresco",
           "Harina para rebozar",
@@ -34355,7 +34375,8 @@
           "Pan rallado"
         ]
       }
-    ]
+    ],
+    "menuCandidate": true
   },
   {
     "id": "filetes-rusos-con-queso",
