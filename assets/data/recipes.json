@@ -43308,7 +43308,8 @@
     "needsReview": false,
     "needsImageReview": false,
     "ingredientSections": [],
-    "preparation": []
+    "preparation": [],
+    "menuCandidate": true
   },
   {
     "id": "pate-de-anchoas",
