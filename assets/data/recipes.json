@@ -37756,7 +37756,8 @@
         "type": "step",
         "text": "Servir la salsa hirviendo y acompañar con bolas de patata."
       }
-    ]
+    ],
+    "menuCandidate": true
   },
   {
     "id": "lomo-de-cerdo-con-salsa-de-frutas",
