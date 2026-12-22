@@ -507,7 +507,7 @@ select {
   border-color: var(--olive);
 }
 
-/* Arrastrar platos y días. */
+/* Arrastrar platos. */
 .plan-hint {
   margin: 0 0 10px;
   color: var(--muted);
@@ -515,7 +515,6 @@ select {
 }
 
 .plan-slot[data-drag],
-.day-card h3[data-drag],
 .plan-ghost {
   -webkit-user-select: none;
   user-select: none;
@@ -550,18 +549,6 @@ select {
   padding-left: 2px;
 }
 
-.plan-day-name {
-  display: flex;
-  align-items: center;
-}
-
-.day-card h3 .plan-grip {
-  align-self: stretch;
-  min-width: 28px;
-  min-height: 36px;
-  margin-left: -8px;
-}
-
 .is-dragged {
   opacity: 0.35;
 }
@@ -589,14 +576,6 @@ select {
   background: var(--white);
   box-shadow: 0 16px 32px rgba(58, 42, 24, 0.28);
   pointer-events: none;
-}
-
-h3.plan-ghost {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  font-size: 1.05rem;
 }
 
 .plan-scope {

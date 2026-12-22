@@ -1,4 +1,4 @@
-// Arrastrar platos y días del menú semanal.
+// Arrastrar los platos del menú semanal, de uno en uno.
 // Ratón: se arrastra sin más. Dedo: desde el asa ⠿ al momento, o dejando el dedo quieto sobre el plato.
 (() => {
   "use strict";
@@ -14,7 +14,7 @@
     function targetAt(x, y) {
       const card = document.elementFromPoint(x, y)?.closest(".day-card");
       if (!card || !container.contains(card) || Number(card.dataset.day) === drag.day) return null;
-      return drag.course ? card.querySelector(`[data-course="${drag.course}"]`) : card;
+      return card.querySelector(`[data-course="${drag.course}"]`);
     }
 
     function mark(target) {
@@ -80,7 +80,7 @@
       drag = {
         source,
         day: Number(source.dataset.day),
-        course: source.dataset.course || "",
+        course: source.dataset.course,
         pointer: event.pointerId,
         touch: event.pointerType !== "mouse",
         handle: Boolean(event.target.closest(".plan-grip")),

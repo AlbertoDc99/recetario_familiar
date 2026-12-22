@@ -146,6 +146,15 @@
     return Boolean(recipe.image && String(recipe.image).trim());
   }
 
+  function miniFor(recipe) {
+    const image = imageFor(recipe);
+    return image === PLACEHOLDER_IMAGE ? image : `assets/img/mini/${image.split("/").pop()}.webp`;
+  }
+
+  function thumbnail(recipe, className = "") {
+    return `<img class="${className}" src="${escapeHtml(miniFor(recipe))}" data-full="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" decoding="async" onerror="this.src=this.dataset.full||'${PLACEHOLDER_IMAGE}';this.dataset.full=''">`;
+  }
+
   function imageList(recipe) {
     const values = [];
     if (recipe.image && recipe.image.trim()) {
@@ -396,7 +405,7 @@
     }
 
     try {
-      const response = await fetch(DATA_URL, { cache: "no-store" });
+      const response = await fetch(DATA_URL, { cache: "no-cache" });
       if (!response.ok) {
         throw new Error(`No se pudo leer ${DATA_URL}`);
       }
@@ -642,7 +651,7 @@
         ${habitualButton(recipe, "card")}
         <a class="card-link" href="#receta/${encodeURIComponent(recipe.id)}">
           <div class="card-photo">
-            <img class="card-image" src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+            ${thumbnail(recipe, "card-image")}
             ${recipe.category ? `<span class="card-badge">${escapeHtml(recipe.category)}</span>` : ""}
           </div>
           <div class="card-body">
@@ -656,26 +665,28 @@
   }
 
   function renderDailyRecipes() {
-    const daily = state.recipes
+    const habitual = state.recipes
       .filter((recipe) => recipe.menuCandidate)
-      .sort((left, right) => recipePriority(right) - recipePriority(left) || left.title.localeCompare(right.title, "es"))
-      .slice(0, 8);
+      .sort((left, right) => recipePriority(right) - recipePriority(left) || left.title.localeCompare(right.title, "es"));
+    const daily = habitual.slice(0, 8);
 
     if (!elements.dailyShell) {
       return;
     }
 
     if (!daily.length) {
-      elements.dailyStatus.textContent = "Marca recetas como habituales en el editor para llenar esta zona.";
+      elements.dailyStatus.textContent = "Pulsa los cubiertos en las recetas de diario para tenerlas aquí.";
       elements.dailyGrid.innerHTML = "";
       elements.dailyShell.hidden = false;
       return;
     }
 
-    elements.dailyStatus.textContent = `${singularPlural(daily.length)} de uso frecuente a mano.`;
+    elements.dailyStatus.textContent = habitual.length > daily.length
+      ? `Aquí tienes ${daily.length} de tus ${habitual.length} recetas habituales.`
+      : `${singularPlural(habitual.length)} de uso frecuente a mano.`;
     elements.dailyGrid.innerHTML = daily.map((recipe) => `
       <a class="daily-card" href="#receta/${encodeURIComponent(recipe.id)}">
-        <img src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+        ${thumbnail(recipe)}
         <span>
           <strong>${escapeHtml(displayTitle(recipe.title))}</strong>
           <small>${escapeHtml(compactList([recipe.subcategory, recipe.type]).join(" · "))}</small>
@@ -695,13 +706,39 @@
     `;
   }
 
+  let wakeLock = null;
+
+  function setCookingMode(active) {
+    document.body.classList.toggle("cooking-mode", active);
+    keepScreenOn(active);
+  }
+
+  async function keepScreenOn(active) {
+    const previous = wakeLock;
+    wakeLock = null;
+    previous?.release().catch(() => {});
+    if (!active || !navigator.wakeLock) {
+      return;
+    }
+    try {
+      const lock = await navigator.wakeLock.request("screen");
+      if (document.body.classList.contains("cooking-mode") && !wakeLock) {
+        wakeLock = lock;
+      } else {
+        lock.release().catch(() => {});
+      }
+    } catch {
+      // Batería baja o navegador antiguo: la pantalla se apagará como siempre.
+    }
+  }
+
   function route() {
     state.planDrag?.cancelar();
     if (elements.planDialog.open) {
       elements.planDialog.close();
     }
     // El modo cocina es de la receta abierta: al salir de ella se apaga.
-    document.body.classList.remove("cooking-mode");
+    setCookingMode(false);
     let hash = window.location.hash || "#listado";
     try {
       hash = decodeURIComponent(hash);
@@ -721,7 +758,6 @@
   }
 
   function showList(hash) {
-    document.body.classList.remove("cooking-mode");
     elements.detailView.hidden = true;
     elements.listView.hidden = false;
     const section = hash === "#menu-semanal" ? document.getElementById("menu-semanal") : null;
@@ -760,7 +796,7 @@
       </div>
       <article class="detail-layout">
         <div>
-          <img class="detail-image" src="${escapeHtml(imageFor(recipe))}" alt="" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+          <img class="detail-image" src="${escapeHtml(imageFor(recipe))}" style="background-image:url('${escapeHtml(encodeURI(miniFor(recipe)))}')" alt="" onerror="this.src='${PLACEHOLDER_IMAGE}'">
           ${renderImageGallery(recipe)}
         </div>
         <div class="detail-content">
@@ -1026,7 +1062,7 @@
 
     return `
       <a class="plan-dish" href="#receta/${encodeURIComponent(recipe.id)}">
-        <img class="plan-thumb" src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+        ${thumbnail(recipe, "plan-thumb")}
         <span class="plan-text">
           <small>${course}</small>
           <strong>${escapeHtml(displayTitle(recipe.title))}</strong>
@@ -1148,8 +1184,8 @@
     const today = (new Date().getDay() + 6) % 7;
     elements.weeklyPlan.innerHTML = MENU_DAYS.map((day, index) => `
       <article class="day-card${index === today ? " is-today" : ""}" data-day="${index}">
-        <h3 data-drag="day" data-day="${index}">
-          <span class="plan-day-name"><span class="plan-grip" aria-hidden="true">⠿</span>${day}</span>
+        <h3>
+          ${day}
           ${index === today ? '<span class="plan-today">Hoy</span>' : ""}
         </h3>
         ${renderPlanSlot(state.plan.firsts[index], index, "firsts")}
@@ -1191,7 +1227,7 @@
     const marks = [recipe.type, recipe.menuCandidate ? "Habitual" : "", isFavorite(recipe.id) ? "★" : ""];
     return `
       <button class="plan-option" type="button" data-pick="${escapeHtml(recipe.id)}">
-        <img src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+        ${thumbnail(recipe)}
         <span><strong>${escapeHtml(displayTitle(recipe.title))}</strong><small>${escapeHtml(compactList(marks).join(" · "))}</small></span>
       </button>
     `;
@@ -1662,7 +1698,8 @@
 
       const cookingButton = event.target.closest("[data-cooking-mode]");
       if (cookingButton) {
-        const active = document.body.classList.toggle("cooking-mode");
+        const active = !document.body.classList.contains("cooking-mode");
+        setCookingMode(active);
         cookingButton.textContent = active ? "Salir de modo cocina" : "Modo cocina";
         return;
       }
@@ -1681,6 +1718,12 @@
     });
 
     window.addEventListener("hashchange", route);
+    // Al volver de otra aplicación hay que pedir otra vez que no se apague.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && document.body.classList.contains("cooking-mode")) {
+        keepScreenOn(true);
+      }
+    });
   }
 
   function cacheElements() {

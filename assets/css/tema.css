@@ -971,3 +971,22 @@ body.tour-open {
     font-size: max(16px, 1em);
   }
 }
+
+/* La ficha enseña la foto pequeña mientras llega la grande, y entra con suavidad. */
+.detail-image {
+  background-position: center;
+  background-size: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .detail-layout {
+    animation: aparecer 0.2s ease-out;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
