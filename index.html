@@ -8,10 +8,10 @@
     <title>Recetario familiar</title>
     <meta name="theme-color" content="#fbf7ed">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23f3ead8%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2742%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%237c432c%27%3ER%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261222i">
-    <link rel="stylesheet" href="assets/css/tema.css?v=20261222i">
-    <link rel="stylesheet" href="assets/css/sorpresa.css?v=20261222i">
-    <link rel="stylesheet" href="assets/css/uso.css?v=20261222i">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261222l">
+    <link rel="stylesheet" href="assets/css/tema.css?v=20261222l">
+    <link rel="stylesheet" href="assets/css/sorpresa.css?v=20261222l">
+    <link rel="stylesheet" href="assets/css/uso.css?v=20261222l">
   </head>
   <body>
     <div class="app-shell" id="app">
@@ -87,30 +87,6 @@
             </div>
             <p class="daily-status" id="daily-status"></p>
             <div class="daily-grid" id="daily-grid" aria-live="polite"></div>
-          </section>
-
-          <section class="assistant-shell" id="assistant-shell" aria-labelledby="assistant-title">
-            <button class="assistant-toggle" id="assistant-toggle" type="button" aria-expanded="false" aria-controls="assistant-panel">
-              <span>
-                <strong id="assistant-title">Asistente de ingredientes</strong>
-                <span>Te sugiere recetas con lo que tienes en casa.</span>
-              </span>
-              <span aria-hidden="true">+</span>
-            </button>
-            <div class="assistant-panel" id="assistant-panel" hidden>
-              <div class="chat-log" id="chat-log" aria-live="polite">
-                <div class="chat-message bot">
-                  Escribe ingredientes separados por comas. Por ejemplo: pollo, arroz, cebolla.
-                </div>
-              </div>
-              <form class="chat-form" id="ingredient-form">
-                <label for="ingredient-input">Ingredientes disponibles</label>
-                <div class="chat-input-row">
-                  <input id="ingredient-input" type="text" placeholder="pollo, arroz, cebolla..." autocomplete="off">
-                  <button type="submit">Sugerir</button>
-                </div>
-              </form>
-            </div>
           </section>
 
           <section class="planner-shell" id="menu-semanal" aria-labelledby="planner-title">
@@ -196,15 +172,61 @@
       <a href="admin.html#nueva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva</a>
     </nav>
 
+    <button class="helper-ball" id="helper-ball" type="button" aria-label="¿Qué cocino con lo que tengo?">
+      <span class="helper-bubble" id="helper-bubble" hidden>¿Qué cocinamos?</span>
+      <svg class="pot" viewBox="0 0 72 72" aria-hidden="true">
+        <g class="pot-steam" fill="none" stroke="#e9c9a4" stroke-width="3" stroke-linecap="round"><path d="M28 12c-3-3 3-5 0-9"/><path d="M44 12c-3-3 3-5 0-9"/></g>
+        <g class="pot-lid"><circle cx="36" cy="17" r="4" fill="#e0a526"/><path d="M14 27c2-7 12-8 22-8s20 1 22 8z" fill="#8f4d32"/></g>
+        <path d="M8 34c-5 0-5 9 1 9M64 34c5 0 5 9-1 9" fill="none" stroke="#8f4d32" stroke-width="5" stroke-linecap="round"/>
+        <path d="M11 28h50v20c0 11-9 18-25 18S11 59 11 48z" fill="#c8734c"/>
+        <path d="M17 33v15c0 5 2 9 6 11" fill="none" stroke="#e39a75" stroke-width="3" stroke-linecap="round"/>
+        <g class="pot-eyes"><circle cx="28" cy="42" r="5.500" fill="#fffdf8"/><circle cx="44" cy="42" r="5.500" fill="#fffdf8"/><circle cx="29.300" cy="42.800" r="2.700" fill="#2d251c"/><circle cx="45.300" cy="42.800" r="2.700" fill="#2d251c"/></g>
+        <path d="M30 52c3 4 9 4 12 0" fill="none" stroke="#2d251c" stroke-width="2.600" stroke-linecap="round"/>
+        <circle cx="21" cy="50" r="3" fill="#e8956f"/><circle cx="51" cy="50" r="3" fill="#e8956f"/>
+      </svg>
+    </button>
+
+    <dialog class="helper" id="helper" aria-labelledby="helper-title">
+      <div class="helper-header">
+        <svg class="pot" viewBox="0 0 72 72" aria-hidden="true">
+        <g class="pot-steam" fill="none" stroke="#e9c9a4" stroke-width="3" stroke-linecap="round"><path d="M28 12c-3-3 3-5 0-9"/><path d="M44 12c-3-3 3-5 0-9"/></g>
+        <g class="pot-lid"><circle cx="36" cy="17" r="4" fill="#e0a526"/><path d="M14 27c2-7 12-8 22-8s20 1 22 8z" fill="#8f4d32"/></g>
+        <path d="M8 34c-5 0-5 9 1 9M64 34c5 0 5 9-1 9" fill="none" stroke="#8f4d32" stroke-width="5" stroke-linecap="round"/>
+        <path d="M11 28h50v20c0 11-9 18-25 18S11 59 11 48z" fill="#c8734c"/>
+        <path d="M17 33v15c0 5 2 9 6 11" fill="none" stroke="#e39a75" stroke-width="3" stroke-linecap="round"/>
+        <g class="pot-eyes"><circle cx="28" cy="42" r="5.500" fill="#fffdf8"/><circle cx="44" cy="42" r="5.500" fill="#fffdf8"/><circle cx="29.300" cy="42.800" r="2.700" fill="#2d251c"/><circle cx="45.300" cy="42.800" r="2.700" fill="#2d251c"/></g>
+        <path d="M30 52c3 4 9 4 12 0" fill="none" stroke="#2d251c" stroke-width="2.600" stroke-linecap="round"/>
+        <circle cx="21" cy="50" r="3" fill="#e8956f"/><circle cx="51" cy="50" r="3" fill="#e8956f"/>
+      </svg>
+        <h2 id="helper-title">¿Qué tienes en casa?</h2>
+        <button class="ghost-button" type="button" data-helper-close>Cerrar</button>
+      </div>
+      <p class="helper-hint">Toca lo que tengas y te digo qué puedes hacer.</p>
+      <div class="helper-chips" id="helper-chips"></div>
+      <form class="helper-form" id="helper-form">
+        <input id="helper-input" type="text" placeholder="Otro ingrediente..." aria-label="Añadir otro ingrediente" autocomplete="off" enterkeyhint="done">
+        <button class="ghost-button" type="submit">Añadir</button>
+      </form>
+      <div class="helper-tools">
+        <div class="helper-kinds" id="helper-kinds" role="group" aria-label="Qué te apetece">
+          <button type="button" data-kind="Todas" aria-pressed="true">Todo</button>
+          <button type="button" data-kind="Salado" aria-pressed="false">Salado</button>
+          <button type="button" data-kind="Dulce" aria-pressed="false">Dulce</button>
+        </div>
+        <button class="helper-surprise" type="button" data-helper-surprise>🎲 Sorpréndeme</button>
+      </div>
+      <div class="helper-results" id="helper-results" aria-live="polite"></div>
+    </dialog>
+
     <button class="to-top" id="to-top" type="button" aria-label="Volver arriba">↑</button>
 
-    <script src="assets/js/formato.js?v=20261222i" defer></script>
+    <script src="assets/js/formato.js?v=20261222l" defer></script>
 
-    <script src="assets/js/sync.js?v=20261222i" defer></script>
-    <script src="assets/js/arrastrar.js?v=20261222i" defer></script>
-    <script src="assets/js/main.js?v=20261222i" defer></script>
-    <script src="assets/js/extras.js?v=20261222i" defer></script>
-    <script src="assets/js/sorpresa.js?v=20261222i" defer></script>
-    <script src="assets/js/novedades.js?v=20261222i" defer></script>
+    <script src="assets/js/sync.js?v=20261222l" defer></script>
+    <script src="assets/js/arrastrar.js?v=20261222l" defer></script>
+    <script src="assets/js/main.js?v=20261222l" defer></script>
+    <script src="assets/js/extras.js?v=20261222l" defer></script>
+    <script src="assets/js/sorpresa.js?v=20261222l" defer></script>
+    <script src="assets/js/novedades.js?v=20261222l" defer></script>
   </body>
 </html>

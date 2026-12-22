@@ -5,6 +5,10 @@
   const Formato = window.RecetarioFormato;
   const PAGE_SIZE = 30;
   const PLACEHOLDER_IMAGE = "assets/img/placeholder.jpg";
+  const RELOAD_KEY = "recetario_recarga";
+  const HELPER_KEY = "recetario_ayudante_visto";
+  // Lo más corriente en estas recetas, para elegir tocando.
+  const COMMON_INGREDIENTS = ["Pollo", "Huevos", "Patatas", "Arroz", "Pasta", "Tomate", "Queso", "Jamón", "Carne picada", "Cerdo", "Ternera", "Salmón", "Atún", "Gambas", "Merluza", "Calabacín", "Berenjena", "Pimiento", "Zanahoria", "Puerro", "Champiñones", "Espinacas", "Nata", "Yogur", "Limón", "Manzana", "Naranja", "Chocolate"];
   const PLAN_KEY = "recetario_menu_v1";
   const HABITUAL_KEY = "recetario_habituales_v1";
   // Lo que ya se ha publicado se sigue aplicando un rato, hasta que la web se actualiza.
@@ -84,6 +88,8 @@
     "pimienta",
     "sal",
   ]);
+  // Lo que hay en cualquier cocina, y las palabras que lo acompañan, no se anuncia como que falta.
+  const PANTRY_WORDS = new Set([...PANTRY_BASICS, "oliva", "virgen", "extra", "girasol", "suave", "gusto", "molida", "negra", "blanca", "recien", "par", "poco", "pizca", "chorrito", "cantidad", "cocer", "cocerla", "freir", "sopera", "caliente", "fria", "tibia", "fina", "gorda"]);
   const LOW_VALUE_INGREDIENTS = new Set([
     "aceite",
     "agua",
@@ -450,13 +456,39 @@
       route();
       syncFavoritesOnStart();
     } catch (error) {
-      elements.recipeGrid.innerHTML = `
-        <div class="load-error">
-          No se han podido cargar las recetas. Si has abierto el HTML directamente, prueba con
-          vuelve a intentarlo en un momento.
-        </div>
-      `;
+      recover(error);
     }
+  }
+
+  // Justo después de publicar, el navegador puede juntar la página que tenía guardada con el código nuevo.
+  // Se vuelve a pedir la página saltándose lo guardado y se recarga, una sola vez para no entrar en bucle.
+  async function recover(error) {
+    console.error(error);
+    try {
+      const last = Number(window.sessionStorage.getItem(RELOAD_KEY) || 0);
+      if (Date.now() - last > 5 * 60 * 1000) {
+        window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+        await reloadFresh();
+        return;
+      }
+    } catch {
+      // Sin conexión o sin almacenamiento: se enseña el aviso.
+    }
+    const box = document.createElement("div");
+    box.className = "load-error";
+    box.innerHTML = "<p>No se han podido cargar las recetas. Comprueba que tienes internet.</p>";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "primary-button";
+    button.textContent = "Volver a intentarlo";
+    button.addEventListener("click", () => reloadFresh().catch(() => window.location.reload()));
+    box.append(button);
+    document.querySelector("#recipe-grid")?.replaceChildren(box);
+  }
+
+  async function reloadFresh() {
+    await fetch(window.location.pathname + window.location.search, { cache: "reload" });
+    window.location.reload();
   }
 
   function getSubcategoriesForCurrentCategory() {
@@ -767,6 +799,9 @@
 
   function route() {
     state.planDrag?.cancelar();
+    if (elements.helper.open) {
+      elements.helper.close();
+    }
     if (elements.planDialog.open) {
       elements.planDialog.close();
     }
@@ -807,6 +842,7 @@
     markCurrentSection();
     elements.detailView.hidden = true;
     elements.listView.hidden = false;
+    document.body.classList.remove("in-detail");
     if (filtersChanged) {
       renderQuickFilters();
       applyFilters();
@@ -839,6 +875,7 @@
 
     elements.listView.hidden = true;
     elements.detailView.hidden = false;
+    document.body.classList.add("in-detail");
     window.scrollTo({ top: 0, behavior: "instant" });
     elements.detailView.innerHTML = `
       <div class="detail-actions">
@@ -1262,12 +1299,22 @@
   // Un menú de hace más de una semana ya no es «el de hoy».
   function renderTodayCard() {
     const today = (new Date().getDay() + 6) % 7;
-    const dishes = state.plan && !state.planOld ? [["Primero", state.plan.firsts[today]], ["Segundo", state.plan.seconds[today]]].filter(([, recipe]) => recipe) : [];
-    elements.todayCard.innerHTML = dishes.length
-      ? `
-        <div class="today-header"><h2>Hoy, ${MENU_DAYS[today].toLowerCase()}</h2><a href="#menu-semanal">Ver la semana</a></div>
-        <div class="today-dishes">${dishes.map(([label, recipe]) => renderPlannerRecipe(recipe, label)).join("")}</div>`
-      : '<div class="today-header"><h2>¿Qué comemos esta semana?</h2><a href="#menu-semanal">Hacer el menú</a></div>';
+    if (!state.plan || state.planOld) {
+      elements.todayCard.innerHTML = '<div class="today-header"><h2>¿Qué comemos esta semana?</h2><a class="primary-button" href="#menu-semanal">Hacer el menú</a></div>';
+      return;
+    }
+    const shown = state.shownDay ?? today;
+    const dishes = [["Primero", state.plan.firsts[shown]], ["Segundo", state.plan.seconds[shown]]];
+    elements.todayCard.innerHTML = `
+      <div class="today-header">
+        <h2>${shown === today ? "Hoy, " : ""}${shown === today ? MENU_DAYS[shown].toLowerCase() : MENU_DAYS[shown]}</h2>
+        <a href="#menu-semanal">Cambiar el menú</a>
+      </div>
+      <div class="today-days" role="group" aria-label="Día de la semana">
+        ${MENU_DAYS.map((day, index) => `<button type="button" data-show-day="${index}" aria-pressed="${index === shown}" aria-label="${day}"${index === today ? ' class="is-today"' : ""}>${day.slice(0, 3)}</button>`).join("")}
+      </div>
+      <div class="today-dishes">${dishes.map(([label, recipe]) => renderPlannerRecipe(recipe, label)).join("")}</div>
+    `;
   }
 
   const COURSES = { firsts: { label: "Primero", subcategory: "Primeros" }, seconds: { label: "Segundo", subcategory: "Segundos" } };
@@ -1525,9 +1572,24 @@
     return (recipe.ingredients || []).flatMap(splitIngredientLine);
   }
 
-  function recipeMatchesLabel(recipe, label, ingredientParts) {
-    const ingredientTokens = tokenizeIngredient(ingredientParts.join(" "));
-    const titleTokens = tokenizeIngredient([recipe.title, recipe.type, ...(recipe.tags || [])].join(" "));
+  const tokenCache = new WeakMap();
+
+  function recipeTokens(recipe) {
+    if (!tokenCache.has(recipe)) {
+      const parts = recipeIngredientParts(recipe);
+      tokenCache.set(recipe, {
+        parts: parts
+          .map((part) => ({ name: cleanIngredientName(part), tokens: tokenizeIngredient(part) }))
+          .filter(({ tokens }) => tokens.length && !tokens.every((token) => PANTRY_WORDS.has(token))),
+        ingredients: tokenizeIngredient(parts.join(" ")),
+        title: tokenizeIngredient([recipe.title, recipe.type, ...(recipe.tags || [])].join(" ")),
+      });
+    }
+    return tokenCache.get(recipe);
+  }
+
+  function recipeMatchesLabel(recipe, label) {
+    const { ingredients: ingredientTokens, title: titleTokens } = recipeTokens(recipe);
 
     if (labelMatchesTokens(label, ingredientTokens)) {
       return "ingredients";
@@ -1546,11 +1608,6 @@
     return "";
   }
 
-  function ingredientPartMatchesUser(part, labels) {
-    const tokens = tokenizeIngredient(part);
-    return labels.some((label) => labelMatchesTokens(label, tokens, "loose"));
-  }
-
   function cleanIngredientName(value) {
     return String(value || "")
       .replace(/\([^)]*\)/g, "")
@@ -1564,10 +1621,9 @@
   }
 
   function scoreRecipeByIngredients(recipe, parsed) {
-    const ingredientParts = recipeIngredientParts(recipe);
     const matched = parsed.labels
       .map((label) => {
-        const source = recipeMatchesLabel(recipe, label, ingredientParts);
+        const source = recipeMatchesLabel(recipe, label);
         return source ? { label: label.raw, weight: labelWeight(label), source } : null;
       })
       .filter(Boolean);
@@ -1575,20 +1631,17 @@
     const matchWeight = uniqueMatches.reduce((total, item) => total + item.weight, 0);
     const coverage = parsed.labels.length ? uniqueMatches.length / parsed.labels.length : 0;
     const hasStrongMatch = uniqueMatches.some((item) => item.weight >= 2);
-    const missing = ingredientParts
-      .filter((ingredient) => !ingredientPartMatchesUser(ingredient, parsed.labels))
-      .map(cleanIngredientName)
-      .filter((ingredient) => {
-        const tokens = tokenizeIngredient(ingredient);
-        return tokens.length && !tokens.every((token) => PANTRY_BASICS.has(token));
-      })
-      .slice(0, 8);
+    const missing = recipeTokens(recipe).parts
+      .filter(({ tokens }) => !parsed.labels.some((label) => labelMatchesTokens(label, tokens, "loose")))
+      .map(({ name }) => name);
     const weakOnlyPenalty = hasStrongMatch ? 0 : 12;
     const score =
       matchWeight * 14 +
       coverage * 10 +
-      (coverage === 1 ? 8 : 0) -
-      Math.min(missing.length, 8) * 0.6 -
+      (coverage === 1 ? 8 : 0) +
+      (coverage === 1 && !missing.length ? 6 : 0) -
+      Math.min(missing.length, 10) * 1.2 +
+      (recipe.menuCandidate || isFavorite(recipe.id) ? 3 : 0) -
       weakOnlyPenalty -
       (recipe.needsReview ? 2 : 0);
 
@@ -1602,59 +1655,144 @@
     };
   }
 
-  function appendChatMessage(kind, html) {
-    const message = document.createElement("div");
-    message.className = `chat-message ${kind}`;
-    message.innerHTML = html;
-    elements.chatLog.append(message);
-    elements.chatLog.scrollTop = elements.chatLog.scrollHeight;
+  function openHelper() {
+    try {
+      window.localStorage.setItem(HELPER_KEY, "1");
+    } catch {
+      // Sin almacenamiento: el globo volverá a salir.
+    }
+    elements.helperBubble.hidden = true;
+    renderHelper();
+    elements.helper.showModal();
   }
 
-  function renderSuggestion(result) {
-    const recipe = result.recipe;
-    const missingText = result.missing.length ? result.missing.join(", ") : "No detecto ingredientes importantes que falten.";
+  function renderHelper() {
+    const { selected, extra, kind } = state.helper;
+    const names = state.helper.all ? COMMON_INGREDIENTS : COMMON_INGREDIENTS.filter((name, index) => index < 12 || selected.has(name));
+    elements.helperChips.innerHTML = [...extra, ...names].map((name) => `
+      <button type="button" data-ingredient="${escapeHtml(name)}" aria-pressed="${selected.has(name)}">${escapeHtml(name)}</button>
+    `).join("") + `<button class="helper-more" type="button" data-helper-more>${state.helper.all ? "Menos" : "Más…"}</button>`;
+    elements.helperKinds.querySelectorAll("[data-kind]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.kind === kind));
+    });
+    renderHelperResults();
+  }
+
+  function helperPool() {
+    return state.recipes.filter((recipe) => state.helper.kind === "Todas" || recipe.category === state.helper.kind || (state.helper.kind === "Salado" && recipe.category === "Tapas"));
+  }
+
+  function renderHelperResults() {
+    const labels = [...state.helper.selected].map((raw) => ({ raw, tokens: tokenizeIngredient(raw) })).filter((label) => label.tokens.length);
+    if (!labels.length) {
+      elements.helperResults.innerHTML = "";
+      return;
+    }
+    const results = helperPool()
+      .map((recipe) => scoreRecipeByIngredients(recipe, { labels }))
+      .filter(({ matches, hasStrongMatch }) => matches.length === labels.length || hasStrongMatch)
+      .sort((left, right) => right.score - left.score || left.missing.length - right.missing.length)
+      .slice(0, 12);
+    elements.helperResults.innerHTML = results.length
+      ? `<h3>Puedes hacer</h3>${results.map(renderHelperRecipe).join("")}`
+      : "<p>No encuentro nada con esa mezcla. Prueba a quitar alguno.</p>";
+  }
+
+  function renderHelperRecipe({ recipe, matches, missing }) {
+    const shown = missing
+      .slice(0, 3)
+      .map((name) => name.toLowerCase().replace(/^(un|una)\s+(par|cuarto|poco|trozo|trocito|chorro|chorrito|puñado|pizca)\s+(de\s+)+/, "").replace(/^(de|al)\s+/, "").replace(/\s+al gusto$/, ""))
+      .join(", ");
+    const rest = missing.length > 3 ? ` y ${missing.length - 3} más` : "";
+    const lines = [
+      matches.length < state.helper.selected.size ? `<small>Lleva ${escapeHtml(matches.join(", ").toLowerCase())}</small>` : "",
+      missing.length ? `<small>Además: ${escapeHtml(shown + rest)}</small>` : "<small class=\"helper-all\">¡Lo tienes todo!</small>",
+    ];
+    return helperLink(recipe, lines.join(""));
+  }
+
+  function helperLink(recipe, details) {
     return `
-      <h3><a href="#receta/${encodeURIComponent(recipe.id)}">${escapeHtml(displayTitle(recipe.title))}</a></h3>
-      <p><strong>Coinciden:</strong> ${escapeHtml(result.matches.join(", "))}</p>
-      <p><strong>Quizá faltan:</strong> ${escapeHtml(missingText)}</p>
-      <p>${escapeHtml(compactList([recipe.category, recipe.subcategory, recipe.type]).join(" · "))}</p>
+      <a class="plan-option" href="#receta/${encodeURIComponent(recipe.id)}">
+        ${thumbnail(recipe)}
+        <span><strong>${escapeHtml(displayTitle(recipe.title))}</strong>${details}</span>
+      </a>
     `;
   }
 
-  function handleIngredientQuery() {
-    const query = elements.ingredientInput.value.trim();
-    if (!query) {
-      appendChatMessage("bot", "Dime al menos un ingrediente, por ejemplo: arroz, pollo, cebolla.");
+  // Al azar entre lo que se cocina en casa y, si no hay bastante, entre todo.
+  function surprise() {
+    const pool = helperPool();
+    const known = pool.filter((recipe) => recipe.menuCandidate || isFavorite(recipe.id));
+    const options = (known.length > 3 ? known : pool).filter((recipe) => recipe.id !== state.helper.last);
+    const recipe = options[Math.floor(Math.random() * options.length)];
+    if (!recipe) {
       return;
     }
+    state.helper.last = recipe.id;
+    state.helper.selected.clear();
+    renderHelper();
+    elements.helperResults.innerHTML = `<h3>¿Y si haces esto?</h3>${helperLink(recipe, `<small>${escapeHtml(recipe.type)}</small>`)}`;
+  }
 
-    appendChatMessage("user", escapeHtml(query));
-    elements.ingredientInput.value = "";
+  function addHelperIngredients(text) {
+    parseIngredientInput(text).labels.forEach(({ raw }) => {
+      const clean = raw.replace(/^(tengo|hay|me quedan?|un poco de|algo de)\s+/i, "").trim();
+      const known = [...COMMON_INGREDIENTS, ...state.helper.extra].find((name) => normalize(name) === normalize(clean));
+      const name = known || clean.charAt(0).toUpperCase() + clean.slice(1);
+      if (!known) {
+        state.helper.extra.unshift(name);
+      }
+      state.helper.selected.add(name);
+    });
+    renderHelper();
+  }
 
-    const parsed = parseIngredientInput(query);
-    const results = state.recipes
-      .map((recipe) => scoreRecipeByIngredients(recipe, parsed))
-      .filter((result) => {
-        if (!result.matches.length) {
-          return false;
+  function setupHelper() {
+    state.helper = { selected: new Set(), extra: [], kind: "Todas", last: "" };
+    elements.helperBall.addEventListener("click", openHelper);
+    elements.helper.addEventListener("click", (event) => {
+      if (event.target === elements.helper || event.target.closest("[data-helper-close]")) {
+        elements.helper.close();
+        return;
+      }
+      const chip = event.target.closest("[data-ingredient]");
+      if (chip) {
+        const { selected } = state.helper;
+        const name = chip.dataset.ingredient;
+        if (!selected.delete(name)) {
+          selected.add(name);
         }
-        if (parsed.labels.length === 1) {
-          return result.hasStrongMatch || result.coverage === 1;
-        }
-        return result.hasStrongMatch && (result.coverage >= 0.5 || result.matches.length >= 2);
-      })
-      .sort((left, right) => right.score - left.score || right.coverage - left.coverage || left.missing.length - right.missing.length)
-      .slice(0, 5);
-
-    if (!results.length) {
-      appendChatMessage("bot", "No he encontrado recetas claras con esos ingredientes. Prueba con nombres algo más generales, como cerdo, arroz, pasta o chocolate.");
-      return;
+        chip.setAttribute("aria-pressed", String(selected.has(name)));
+        renderHelperResults();
+        return;
+      }
+      if (event.target.closest("[data-helper-more]")) {
+        state.helper.all = !state.helper.all;
+        renderHelper();
+        return;
+      }
+      const kind = event.target.closest("[data-kind]");
+      if (kind) {
+        state.helper.kind = kind.dataset.kind;
+        renderHelper();
+        return;
+      }
+      if (event.target.closest("[data-helper-surprise]")) {
+        surprise();
+      }
+    });
+    elements.helperForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      addHelperIngredients(elements.helperInput.value);
+      elements.helperInput.value = "";
+    });
+    // Hasta que se abre por primera vez, un globo cuenta para qué sirve.
+    try {
+      elements.helperBubble.hidden = Boolean(window.localStorage.getItem(HELPER_KEY));
+    } catch {
+      elements.helperBubble.hidden = true;
     }
-
-    appendChatMessage(
-      "bot",
-      `Te propongo estas recetas. Las ordeno por coincidencia y te marco ingredientes que quizá falten:<br><br>${results.map(renderSuggestion).join("<hr>")}`
-    );
   }
 
   function bindEvents() {
@@ -1683,20 +1821,7 @@
       applyFilters();
     });
 
-    elements.assistantToggle.addEventListener("click", () => {
-      const isOpen = !elements.assistantPanel.hidden;
-      elements.assistantPanel.hidden = isOpen;
-      elements.assistantToggle.setAttribute("aria-expanded", String(!isOpen));
-      elements.assistantToggle.querySelector("[aria-hidden='true']").textContent = isOpen ? "+" : "-";
-      if (!isOpen) {
-        window.setTimeout(() => elements.ingredientInput.focus(), 0);
-      }
-    });
-
-    elements.ingredientForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      handleIngredientQuery();
-    });
+    setupHelper();
 
     elements.generatePlanButton.addEventListener("click", generateWeeklyPlan);
     setupPlanEditing();
@@ -1779,6 +1904,13 @@
         return;
       }
 
+      const showDay = event.target.closest("[data-show-day]");
+      if (showDay) {
+        state.shownDay = Number(showDay.dataset.showDay);
+        renderTodayCard();
+        return;
+      }
+
       if (event.target.closest("[data-clear-filters]")) {
         clearFilters();
         return;
@@ -1842,11 +1974,14 @@
     elements.categoryFilters = qs("#category-filters");
     elements.subcategorySelect = qs("#subcategory-select");
     elements.typeSelect = qs("#type-select");
-    elements.assistantToggle = qs("#assistant-toggle");
-    elements.assistantPanel = qs("#assistant-panel");
-    elements.chatLog = qs("#chat-log");
-    elements.ingredientForm = qs("#ingredient-form");
-    elements.ingredientInput = qs("#ingredient-input");
+    elements.helperBall = qs("#helper-ball");
+    elements.helperBubble = qs("#helper-bubble");
+    elements.helper = qs("#helper");
+    elements.helperChips = qs("#helper-chips");
+    elements.helperForm = qs("#helper-form");
+    elements.helperInput = qs("#helper-input");
+    elements.helperKinds = qs("#helper-kinds");
+    elements.helperResults = qs("#helper-results");
     elements.plannerSource = qs("#planner-source");
     elements.plannerAllowFallback = qs("#planner-allow-fallback");
     elements.generatePlanButton = qs("#generate-plan-button");
@@ -1866,9 +2001,14 @@
   }
 
   function startApp() {
-    cacheElements();
-    setupMoreButton();
-    bindEvents();
+    try {
+      cacheElements();
+      setupMoreButton();
+      bindEvents();
+    } catch (error) {
+      recover(error);
+      return;
+    }
     loadRecipes();
   }
 
