@@ -18,7 +18,7 @@
     {
       icon: "✏️",
       title: "Ahora puedes editar tú",
-      text: "Añade recetas con «+ Receta» y corrige cualquiera con «✏️ Editar receta». Un solo botón guarda y publica.",
+      text: "Añade recetas con «Nueva» y corrige cualquiera con «✏️ Editar». Un solo botón guarda y publica.",
       tone: "berry",
       target: ".header-actions a[href^='admin.html#nueva']",
     },

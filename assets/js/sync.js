@@ -31,7 +31,7 @@
   // ---------- Avisos en pantalla ----------
   let toastTimer = null;
 
-  function toast(text, kind = "ok") {
+  function toast(text, kind = "ok", ms = kind === "error" ? 10000 : 6000) {
     let box = document.querySelector("#sync-toast");
     if (!box) {
       box = document.createElement("div");
@@ -44,7 +44,7 @@
     box.textContent = text;
     box.className = `toast is-${kind} is-shown`;
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => box.classList.remove("is-shown"), kind === "error" ? 10000 : 6000);
+    toastTimer = window.setTimeout(() => box.classList.remove("is-shown"), ms);
   }
 
   // ---------- Llamadas a la API de GitHub ----------

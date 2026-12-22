@@ -5,7 +5,7 @@
   const HOLD_MS = 350;
   const SLOP = 10;
   const TOP_EDGE = 130; // la cabecera fija tapa la parte de arriba
-  const BOTTOM_EDGE = 90;
+  const BOTTOM_EDGE = 130; // y la barra de secciones, la de abajo
 
   function activar(container, onDrop) {
     let drag = null;

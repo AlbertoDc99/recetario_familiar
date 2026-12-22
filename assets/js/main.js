@@ -387,7 +387,7 @@
   function habitualButton(recipe, variant) {
     const active = Boolean(recipe.menuCandidate);
     const label = active ? "Quitar de habituales" : "Marcar como habitual";
-    const text = variant === "detail" ? `<span>${active ? "Habitual" : "Marcar habitual"}</span>` : "";
+    const text = variant === "detail" ? '<span class="action-label">Habitual</span>' : "";
     return `
       <button class="favorite-button habitual-button ${variant === "detail" ? "detail-favorite" : ""}" type="button" data-habitual-id="${escapeHtml(recipe.id)}" aria-pressed="${active}" aria-label="${label}" title="${label}">
         ${HABITUAL_ICON}${text}
@@ -445,6 +445,7 @@
       applyFilters();
       applyHabitualChanges();
       applyFilters();
+      renderTodayCard();
       restoreWeeklyPlan();
       route();
       syncFavoritesOnStart();
@@ -559,8 +560,13 @@
   }
 
   function renderList() {
-    elements.visibleCount.textContent = singularPlural(state.filtered.length);
-    elements.activeSummary.textContent = summaryText();
+    elements.visibleCount.textContent = singularPlural(state.recipes.length);
+    const summary = summaryText();
+    elements.activeSummary.textContent = summary ? `${singularPlural(state.filtered.length)} · ${summary}` : "Todas las recetas";
+    elements.clearFilters.hidden = !summary;
+    const extra = ["quick", "subcategory", "type"].filter((key) => state.filters[key] !== "Todas").length;
+    const open = elements.controls.classList.contains("is-open");
+    elements.filtersToggle.textContent = open ? "Menos filtros" : `Más filtros${extra ? ` (${extra})` : ""}`;
     elements.emptyState.hidden = state.filtered.length > 0;
     elements.recipeGrid.innerHTML = state.filtered.slice(0, state.visible).map(renderCard).join("");
     updateMoreButton();
@@ -615,9 +621,20 @@
       parts.push(state.filters.type);
     }
     if (state.filters.search.trim()) {
-      parts.push(`"${state.filters.search.trim()}"`);
+      parts.push(`«${state.filters.search.trim()}»`);
     }
-    return parts.length ? `Filtro activo: ${parts.join(" · ")}` : "Todas las recetas disponibles.";
+    return parts.join(" · ");
+  }
+
+  function clearFilters() {
+    Object.assign(state.filters, { quick: "Todas", search: "", category: "Todas", subcategory: "Todas", type: "Todas" });
+    elements.searchInput.value = "";
+    state.listScrollY = 0;
+    renderQuickFilters();
+    applyFilters();
+    if (window.location.hash === "#favoritas") {
+      window.location.hash = "#listado";
+    }
   }
 
   // Muchos títulos vienen en MAYÚSCULAS del Word: se muestran con mayúscula inicial.
@@ -668,7 +685,8 @@
     const habitual = state.recipes
       .filter((recipe) => recipe.menuCandidate)
       .sort((left, right) => recipePriority(right) - recipePriority(left) || left.title.localeCompare(right.title, "es"));
-    const daily = habitual.slice(0, 8);
+    const daily = habitual;
+    const scrolled = elements.dailyGrid?.scrollLeft || 0;
 
     if (!elements.dailyShell) {
       return;
@@ -681,24 +699,23 @@
       return;
     }
 
-    elements.dailyStatus.textContent = habitual.length > daily.length
-      ? `Aquí tienes ${daily.length} de tus ${habitual.length} recetas habituales.`
-      : `${singularPlural(habitual.length)} de uso frecuente a mano.`;
+    elements.dailyStatus.textContent = "";
     elements.dailyGrid.innerHTML = daily.map((recipe) => `
       <a class="daily-card" href="#receta/${encodeURIComponent(recipe.id)}">
         ${thumbnail(recipe)}
         <span>
           <strong>${escapeHtml(displayTitle(recipe.title))}</strong>
-          <small>${escapeHtml(compactList([recipe.subcategory, recipe.type]).join(" · "))}</small>
+          <small>${escapeHtml(recipe.type)}</small>
         </span>
       </a>
     `).join("");
+    elements.dailyGrid.scrollLeft = scrolled;
   }
 
   function favoriteButton(recipe, variant) {
     const active = isFavorite(recipe.id);
     const label = active ? "Quitar de favoritas" : "Marcar como favorita";
-    const text = variant === "detail" ? `<span>${active ? "Favorita" : "Marcar favorita"}</span>` : "";
+    const text = variant === "detail" ? '<span class="action-label">Favorita</span>' : "";
     return `
       <button class="favorite-button ${variant === "detail" ? "detail-favorite" : ""}" type="button" data-favorite-id="${escapeHtml(recipe.id)}" aria-pressed="${active}" aria-label="${label}" title="${label}">
         <span aria-hidden="true">${active ? "&#9733;" : "&#9734;"}</span>${text}
@@ -711,6 +728,22 @@
   function setCookingMode(active) {
     document.body.classList.toggle("cooking-mode", active);
     keepScreenOn(active);
+    const button = elements.detailView.querySelector("[data-cooking-mode]");
+    if (button) {
+      button.textContent = active ? "Salir" : "Modo cocina";
+      updateCookingStep(false);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
+
+  function updateCookingStep(follow) {
+    const steps = [...elements.detailView.querySelectorAll(".preparation-step")];
+    const next = steps.findIndex((step) => !step.classList.contains("is-done"));
+    steps.forEach((step, index) => step.classList.toggle("is-current", index === next));
+    elements.detailView.querySelector(".cooking-progress").textContent = !steps.length ? "" : next < 0 ? "¡Listo! 🎉" : `Paso ${next + 1} de ${steps.length}`;
+    if (follow && next >= 0 && document.body.classList.contains("cooking-mode")) {
+      steps[next].scrollIntoView({ block: "center", behavior: "smooth" });
+    }
   }
 
   async function keepScreenOn(active) {
@@ -758,15 +791,36 @@
   }
 
   function showList(hash) {
+    const view = hash === "#menu-semanal" ? "menu" : hash === "#favoritas" ? "favoritas" : "recetas";
+    const fromDetail = !elements.detailView.hidden;
+    const top = fromDetail && state.view === view ? state.listScrollY || 0 : 0;
+
+    if (view === "favoritas" && state.view !== "favoritas") {
+      Object.assign(state.filters, { quick: "Favoritas", search: "", category: "Todas", subcategory: "Todas", type: "Todas" });
+      elements.searchInput.value = "";
+    } else if (view === "recetas" && state.view === "favoritas" && state.filters.quick === "Favoritas") {
+      state.filters.quick = "Todas";
+    }
+    const filtersChanged = JSON.stringify(state.filters) !== state.filterSignature;
+    state.view = view;
+    elements.listView.dataset.view = view;
+    markCurrentSection();
     elements.detailView.hidden = true;
     elements.listView.hidden = false;
-    const section = hash === "#menu-semanal" ? document.getElementById("menu-semanal") : null;
-    window.requestAnimationFrame(() => {
-      if (section) {
-        section.scrollIntoView({ block: "start", behavior: "instant" });
-        return;
+    if (filtersChanged) {
+      renderQuickFilters();
+      applyFilters();
+    }
+    window.requestAnimationFrame(() => window.scrollTo({ top, behavior: "instant" }));
+  }
+
+  function markCurrentSection() {
+    document.querySelectorAll("[data-nav]").forEach((link) => {
+      if (link.dataset.nav === state.view) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
       }
-      window.scrollTo({ top: state.listScrollY || 0, behavior: "instant" });
     });
   }
 
@@ -788,11 +842,12 @@
     window.scrollTo({ top: 0, behavior: "instant" });
     elements.detailView.innerHTML = `
       <div class="detail-actions">
-        <button class="back-button" type="button" data-back-to-list>Volver al listado</button>
+        <button class="back-button" type="button" data-back-to-list>← Volver</button>
         ${favoriteButton(recipe, "detail")}
         ${habitualButton(recipe, "detail")}
         <button class="ghost-button cooking-toggle" type="button" data-cooking-mode>Modo cocina</button>
-        <a class="ghost-button edit-link" href="admin.html#editar/${encodeURIComponent(recipe.id)}">✏️ Editar receta</a>
+        <span class="cooking-progress" aria-live="polite"></span>
+        <a class="ghost-button edit-link" href="admin.html#editar/${encodeURIComponent(recipe.id)}" aria-label="Editar receta">✏️ <span class="action-label">Editar</span></a>
       </div>
       <article class="detail-layout">
         <div>
@@ -936,6 +991,11 @@
       .map((section, index) => (index === 0 && section.title === "Otros" ? { ...section, title: "" } : section));
   }
 
+  // Cada ingrediente se puede tachar según se va sacando.
+  function ingredientItem(item) {
+    return `<li><label class="ingredient-check"><input type="checkbox"><span>${escapeHtml(item)}</span></label></li>`;
+  }
+
   function renderIngredients(recipe) {
     const sections = ingredientSections(recipe);
     if (!sections.length) {
@@ -949,7 +1009,7 @@
           <div class="ingredient-group">
             ${section.title ? `<h3>${escapeHtml(section.title)}</h3>` : ""}
             <ul>
-              ${section.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+              ${section.items.map(ingredientItem).join("")}
             </ul>
           </div>
         `).join("")}
@@ -975,7 +1035,7 @@
       <section class="recipe-section${title === "Ingredientes" ? " ingredient-section" : ""}">
         <h2>${title}</h2>
         <${tag}>
-          ${values.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+          ${values.map((item) => (title === "Ingredientes" ? ingredientItem(item) : `<li>${escapeHtml(item)}</li>`)).join("")}
         </${tag}>
       </section>
     `;
@@ -1157,8 +1217,9 @@
   }
 
   function saveWeeklyPlan(firsts, seconds, edited = false) {
+    state.planOld = false;
     try {
-      localStorage.setItem(PLAN_KEY, JSON.stringify({ firsts: firsts.map((r) => r?.id), seconds: seconds.map((r) => r?.id), edited }));
+      localStorage.setItem(PLAN_KEY, JSON.stringify({ firsts: firsts.map((r) => r?.id), seconds: seconds.map((r) => r?.id), edited, saved: Date.now() }));
     } catch {
       // Sin espacio: el menú dura lo que la visita.
     }
@@ -1171,6 +1232,7 @@
         return;
       }
       const find = (id) => state.recipes.find((recipe) => recipe.id === id);
+      state.planOld = Boolean(saved.saved) && Date.now() - saved.saved > 8 * 24 * 60 * 60 * 1000;
       renderWeeklyPlan(saved.firsts.map(find), saved.seconds.map(find), Boolean(saved.edited));
       elements.plannerStatus.textContent = "Este es el último menú que creaste.";
     } catch {
@@ -1194,6 +1256,18 @@
     `).join("");
     elements.generatePlanButton.textContent = "Crear otro menú";
     elements.planHint.hidden = false;
+    renderTodayCard();
+  }
+
+  // Un menú de hace más de una semana ya no es «el de hoy».
+  function renderTodayCard() {
+    const today = (new Date().getDay() + 6) % 7;
+    const dishes = state.plan && !state.planOld ? [["Primero", state.plan.firsts[today]], ["Segundo", state.plan.seconds[today]]].filter(([, recipe]) => recipe) : [];
+    elements.todayCard.innerHTML = dishes.length
+      ? `
+        <div class="today-header"><h2>Hoy, ${MENU_DAYS[today].toLowerCase()}</h2><a href="#menu-semanal">Ver la semana</a></div>
+        <div class="today-dishes">${dishes.map(([label, recipe]) => renderPlannerRecipe(recipe, label)).join("")}</div>`
+      : '<div class="today-header"><h2>¿Qué comemos esta semana?</h2><a href="#menu-semanal">Hacer el menú</a></div>';
   }
 
   const COURSES = { firsts: { label: "Primero", subcategory: "Primeros" }, seconds: { label: "Segundo", subcategory: "Segundos" } };
@@ -1633,6 +1707,7 @@
         event.preventDefault();
         const recipe = state.recipes.find((item) => item.id === habitual.dataset.habitualId);
         toggleHabitual(recipe);
+        Sync?.toast(recipe.menuCandidate ? "Habitual: podrá salir en el menú semanal" : "Quitada de habituales", "ok", 2200);
         // Solo se repinta esa tarjeta o ese botón: reordenar la lista la haría saltar de sitio.
         const card = habitual.closest(".recipe-card");
         if (card) {
@@ -1651,6 +1726,7 @@
         event.preventDefault();
         const id = favorite.dataset.favoriteId;
         toggleFavorite(id);
+        Sync?.toast(isFavorite(id) ? "Guardada en favoritas" : "Quitada de favoritas", "ok", 2200);
         applyFilters();
         // En la ficha solo se cambia el botón: rehacerla apagaba el modo cocina y borraba los pasos marcados.
         if (!elements.detailView.hidden && favorite.classList.contains("detail-favorite")) {
@@ -1700,13 +1776,33 @@
       if (cookingButton) {
         const active = !document.body.classList.contains("cooking-mode");
         setCookingMode(active);
-        cookingButton.textContent = active ? "Salir de modo cocina" : "Modo cocina";
         return;
       }
 
-      const stepCheck = event.target.closest("[data-step-check]");
-      if (stepCheck) {
-        stepCheck.closest(".preparation-step")?.classList.toggle("is-done", stepCheck.checked);
+      if (event.target.closest("[data-clear-filters]")) {
+        clearFilters();
+        return;
+      }
+
+      if (event.target.closest("#filters-toggle")) {
+        const open = elements.controls.classList.toggle("is-open");
+        elements.filtersToggle.setAttribute("aria-expanded", String(open));
+        renderList();
+        return;
+      }
+
+      // Pulsar la sección en la que ya se está sube al principio.
+      const nav = event.target.closest("[data-nav]");
+      if (nav && nav.dataset.nav === state.view && elements.detailView.hidden) {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      // Cocinando, con las manos ocupadas, vale tocar en cualquier parte del paso.
+      const step = event.target.closest(".cooking-mode .preparation-step");
+      if (step && !event.target.closest("label")) {
+        step.querySelector("[data-step-check]").click();
       }
     });
 
@@ -1714,6 +1810,7 @@
       const stepCheck = event.target.closest("[data-step-check]");
       if (stepCheck) {
         stepCheck.closest(".preparation-step")?.classList.toggle("is-done", stepCheck.checked);
+        updateCookingStep(stepCheck.checked);
       }
     });
 
@@ -1733,6 +1830,10 @@
     elements.emptyState = qs("#empty-state");
     elements.visibleCount = qs("#visible-count");
     elements.activeSummary = qs("#active-summary");
+    elements.clearFilters = qs("#clear-filters");
+    elements.controls = qs(".controls-band");
+    elements.filtersToggle = qs("#filters-toggle");
+    elements.todayCard = qs("#today-card");
     elements.dailyShell = qs("#daily-shell");
     elements.dailyStatus = qs("#daily-status");
     elements.dailyGrid = qs("#daily-grid");

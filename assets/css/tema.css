@@ -192,7 +192,7 @@ body {
 }
 
 .daily-header h2::before {
-  content: "⭐ ";
+  content: "🍴 ";
 }
 
 .planner-header h2::before {
@@ -887,8 +887,7 @@ body.tour-open {
 
 /* Al buscar o filtrar, los resultados quedan justo debajo de los filtros. */
 .is-filtering .daily-shell,
-.is-filtering .assistant-shell,
-.is-filtering .planner-shell:not(:target) {
+.is-filtering .assistant-shell {
   display: none;
 }
 

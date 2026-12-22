@@ -8,9 +8,10 @@
     <title>Recetario familiar</title>
     <meta name="theme-color" content="#fbf7ed">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23f3ead8%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2742%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%237c432c%27%3ER%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261222c">
-    <link rel="stylesheet" href="assets/css/tema.css?v=20261222c">
-    <link rel="stylesheet" href="assets/css/sorpresa.css?v=20261222c">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261222g">
+    <link rel="stylesheet" href="assets/css/tema.css?v=20261222g">
+    <link rel="stylesheet" href="assets/css/sorpresa.css?v=20261222g">
+    <link rel="stylesheet" href="assets/css/uso.css?v=20261222g">
   </head>
   <body>
     <div class="app-shell" id="app">
@@ -25,8 +26,10 @@
           </a>
           <div class="header-actions">
             <button class="ghost-button guide-button" type="button" data-open-novedades aria-label="Ver la guía de novedades" title="Qué hay de nuevo">✨</button>
-            <a class="ghost-button" href="#menu-semanal">Menú</a>
-            <a class="ghost-button" href="admin.html#nueva">＋ Receta</a>
+            <a class="ghost-button nav-link" data-nav="recetas" href="#listado">Recetas</a>
+            <a class="ghost-button nav-link" data-nav="favoritas" href="#favoritas">Favoritas</a>
+            <a class="ghost-button nav-link" data-nav="menu" href="#menu-semanal">Menú</a>
+            <a class="ghost-button nav-link" href="admin.html#nueva">＋ Nueva</a>
             <a class="ghost-button" href="admin.html">Editar</a>
           </div>
         </div>
@@ -45,30 +48,34 @@
 
           <section class="controls-band" aria-label="Filtros de recetas">
             <div class="search-block">
-              <label for="search-input">Buscar</label>
-              <input id="search-input" type="search" placeholder="Nombre, ingrediente, etiqueta..." autocomplete="off">
+              <label class="soft-label" for="search-input">Buscar</label>
+              <input id="search-input" type="search" placeholder="Buscar receta o ingrediente..." autocomplete="off">
             </div>
 
-            <fieldset class="filter-block">
+            <fieldset class="filter-block filter-extra">
               <legend>Mostrar</legend>
               <select id="quick-select"></select>
             </fieldset>
 
             <fieldset class="filter-block">
-              <legend>Categoría</legend>
+              <legend class="soft-label">Categoría</legend>
               <div class="segmented-control" id="category-filters"></div>
             </fieldset>
 
-            <fieldset class="filter-block">
+            <fieldset class="filter-block filter-extra">
               <legend>Subcategoría</legend>
               <select id="subcategory-select"></select>
             </fieldset>
 
-            <fieldset class="filter-block">
+            <fieldset class="filter-block filter-extra">
               <legend>Tipo</legend>
               <select id="type-select"></select>
             </fieldset>
+
+            <button class="filters-toggle" id="filters-toggle" type="button" aria-expanded="false">Más filtros</button>
           </section>
+
+          <section class="today-card" id="today-card" aria-label="El menú de hoy"></section>
 
           <section class="daily-shell" id="daily-shell" aria-labelledby="daily-title">
             <div class="daily-header">
@@ -76,7 +83,7 @@
                 <p class="eyebrow">Para el día a día</p>
                 <h2 id="daily-title">Comidas habituales</h2>
               </div>
-              <button class="ghost-button" type="button" data-filter-type="quick" data-filter-value="Habituales">Ver habituales</button>
+              <button class="ghost-button" type="button" data-filter-type="quick" data-filter-value="Habituales">Ver todas</button>
             </div>
             <p class="daily-status" id="daily-status"></p>
             <div class="daily-grid" id="daily-grid" aria-live="polite"></div>
@@ -165,10 +172,14 @@
             <button class="ghost-button danger-button" type="button" id="plan-remove">Quitar este plato</button>
           </dialog>
 
-          <p class="active-summary" id="active-summary"></p>
+          <div class="results-bar" id="results-bar">
+            <p class="active-summary" id="active-summary" aria-live="polite"></p>
+            <button class="ghost-button" id="clear-filters" type="button" data-clear-filters hidden>Quitar filtros</button>
+          </div>
           <div class="empty-state" id="empty-state" hidden>
             <h2>No hay recetas con esos filtros</h2>
-            <p>Prueba con otra búsqueda o cambia la categoría.</p>
+            <p>Prueba con otra palabra o quita algún filtro.</p>
+            <button class="primary-button" type="button" data-clear-filters>Ver todas las recetas</button>
           </div>
           <section class="recipe-grid" id="recipe-grid" aria-live="polite"></section>
         </section>
@@ -178,15 +189,22 @@
       <footer class="site-footer">Hecho con <span aria-hidden="true">♥</span> para toda la familia · Recetario familiar · <button type="button" data-open-novedades>✨ Novedades</button> · <a href="admin.html">Editar recetas</a></footer>
     </div>
 
+    <nav class="tab-bar" aria-label="Secciones">
+      <a data-nav="recetas" href="#listado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 0 2 0h13M9 8h6M9 12h6"/></svg>Recetas</a>
+      <a data-nav="favoritas" href="#favoritas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.400 20l1.200-6.200L3 9.500l6.300-.8z"/></svg>Favoritas</a>
+      <a data-nav="menu" href="#menu-semanal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Menú</a>
+      <a href="admin.html#nueva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva</a>
+    </nav>
+
     <button class="to-top" id="to-top" type="button" aria-label="Volver arriba">↑</button>
 
-    <script src="assets/js/formato.js?v=20261222c" defer></script>
+    <script src="assets/js/formato.js?v=20261222g" defer></script>
 
-    <script src="assets/js/sync.js?v=20261222c" defer></script>
-    <script src="assets/js/arrastrar.js?v=20261222c" defer></script>
-    <script src="assets/js/main.js?v=20261222c" defer></script>
-    <script src="assets/js/extras.js?v=20261222c" defer></script>
-    <script src="assets/js/sorpresa.js?v=20261222c" defer></script>
-    <script src="assets/js/novedades.js?v=20261222c" defer></script>
+    <script src="assets/js/sync.js?v=20261222g" defer></script>
+    <script src="assets/js/arrastrar.js?v=20261222g" defer></script>
+    <script src="assets/js/main.js?v=20261222g" defer></script>
+    <script src="assets/js/extras.js?v=20261222g" defer></script>
+    <script src="assets/js/sorpresa.js?v=20261222g" defer></script>
+    <script src="assets/js/novedades.js?v=20261222g" defer></script>
   </body>
 </html>
