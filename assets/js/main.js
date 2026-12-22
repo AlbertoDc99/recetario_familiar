@@ -696,6 +696,9 @@
   }
 
   function route() {
+    if (elements.planDialog.open) {
+      elements.planDialog.close();
+    }
     // El modo cocina es de la receta abierta: al salir de ella se apaga.
     document.body.classList.remove("cooking-mode");
     let hash = window.location.hash || "#listado";
@@ -1099,6 +1102,9 @@
   }
 
   function generateWeeklyPlan() {
+    if (state.plan?.edited && !window.confirm("Has cambiado cosas de este menú. ¿Crear otro y perder esos cambios?")) {
+      return;
+    }
     const source = elements.plannerSource.value;
     const allowFallback = elements.plannerAllowFallback.checked;
     const trustedFirstCount = plannerTrustedPool("Primeros", source).length;
@@ -1113,9 +1119,9 @@
     describeWeeklyPlan(source, allowFallback, { firstsEnough, secondsEnough, usedFallback });
   }
 
-  function saveWeeklyPlan(firsts, seconds) {
+  function saveWeeklyPlan(firsts, seconds, edited = false) {
     try {
-      localStorage.setItem(PLAN_KEY, JSON.stringify({ firsts: firsts.map((r) => r?.id), seconds: seconds.map((r) => r?.id) }));
+      localStorage.setItem(PLAN_KEY, JSON.stringify({ firsts: firsts.map((r) => r?.id), seconds: seconds.map((r) => r?.id), edited }));
     } catch {
       // Sin espacio: el menú dura lo que la visita.
     }
@@ -1128,23 +1134,157 @@
         return;
       }
       const find = (id) => state.recipes.find((recipe) => recipe.id === id);
-      renderWeeklyPlan(saved.firsts.map(find), saved.seconds.map(find));
+      renderWeeklyPlan(saved.firsts.map(find), saved.seconds.map(find), Boolean(saved.edited));
       elements.plannerStatus.textContent = "Este es el último menú que creaste.";
     } catch {
       // Menú guardado ilegible: se ignora.
     }
   }
 
-  function renderWeeklyPlan(firsts, seconds) {
+  function renderWeeklyPlan(firsts, seconds, edited = false) {
+    const fill = (list) => MENU_DAYS.map((_, day) => list[day] || null);
+    state.plan = { firsts: fill(firsts), seconds: fill(seconds), edited };
     const today = (new Date().getDay() + 6) % 7;
     elements.weeklyPlan.innerHTML = MENU_DAYS.map((day, index) => `
       <article class="day-card${index === today ? " is-today" : ""}">
-        <h3>${day}${index === today ? " <span>Hoy</span>" : ""}</h3>
-        ${renderPlannerRecipe(firsts[index], "Primero")}
-        ${renderPlannerRecipe(seconds[index], "Segundo")}
+        <h3>
+          ${day}${index === today ? " <span>Hoy</span>" : ""}
+          <button class="plan-move-day" type="button" data-plan-day="${index}" aria-label="Cambiar de sitio el ${day.toLowerCase()} entero">⇄ Mover día</button>
+        </h3>
+        ${renderPlanSlot(state.plan.firsts[index], index, "firsts")}
+        ${renderPlanSlot(state.plan.seconds[index], index, "seconds")}
       </article>
     `).join("");
     elements.generatePlanButton.textContent = "Crear otro menú";
+  }
+
+  const COURSES = { firsts: { label: "Primero", subcategory: "Primeros" }, seconds: { label: "Segundo", subcategory: "Segundos" } };
+  const SUGGESTIONS = 4;
+
+  function renderPlanSlot(recipe, day, course) {
+    const label = recipe ? "Cambiar" : "Elegir";
+    return `
+      <div class="plan-slot">
+        ${renderPlannerRecipe(recipe, COURSES[course].label)}
+        <button class="plan-change" type="button" data-plan-day="${day}" data-plan-course="${course}" aria-label="${label} el ${COURSES[course].label.toLowerCase()} del ${MENU_DAYS[day].toLowerCase()}">
+          <span aria-hidden="true">✎</span>${label}
+        </button>
+      </div>
+    `;
+  }
+
+  // Sugerencias para un hueco: sin repetir platos de la semana ni juntar dos arroces o pastas.
+  function suggestionsFor(day, course) {
+    const used = new Set([...state.plan.firsts, ...state.plan.seconds].filter(Boolean).map((recipe) => recipe.id));
+    const other = state.plan[course === "firsts" ? "seconds" : "firsts"][day];
+    const pool = plannerBasePool(COURSES[course].subcategory)
+      .filter((recipe) => !used.has(recipe.id) && !(dishFamily(recipe) && dishFamily(other)));
+    const source = elements.plannerSource.value;
+    const trusted = pool.filter((recipe) => matchesPlannerSource(recipe, source));
+    return [...randomOrder(trusted), ...randomOrder(pool.filter((recipe) => !trusted.includes(recipe)))];
+  }
+
+  function renderOption(recipe) {
+    const marks = [recipe.type, recipe.menuCandidate ? "Habitual" : "", isFavorite(recipe.id) ? "★" : ""];
+    return `
+      <button class="plan-option" type="button" data-pick="${escapeHtml(recipe.id)}">
+        <img src="${escapeHtml(imageFor(recipe))}" alt="" loading="lazy" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+        <span><strong>${escapeHtml(displayTitle(recipe.title))}</strong><small>${escapeHtml(compactList(marks).join(" · "))}</small></span>
+      </button>
+    `;
+  }
+
+  function renderDayChoices(current) {
+    return MENU_DAYS.map((day, index) => (index === current ? "" : `<button type="button" data-swap="${index}">${day}</button>`)).join("");
+  }
+
+  function renderSuggestions() {
+    const { queue, offset } = state.picker;
+    const words = normalize(elements.planSearch.value).split(/\s+/).filter(Boolean);
+    let list = queue.slice(offset, offset + SUGGESTIONS);
+    if (words.length) {
+      list = state.recipes
+        .filter((recipe) => recipe.category !== "Dulce" && words.every((word) => normalize(recipe.title).includes(word)))
+        .slice(0, 12);
+    }
+    elements.planOptions.innerHTML = list.map(renderOption).join("") || '<p class="plan-empty">No hay ninguna receta así.</p>';
+    elements.planMore.hidden = words.length > 0 || queue.length <= SUGGESTIONS;
+  }
+
+  // Sin «course» se mueve el día entero; con él, solo ese plato.
+  function openPlanDialog(day, course) {
+    const recipe = course ? state.plan[course][day] : null;
+    state.picker = { day, course, queue: course ? suggestionsFor(day, course) : [], offset: 0 };
+    elements.planDialogTitle.textContent = course ? `${MENU_DAYS[day]} · ${COURSES[course].label}` : `Mover el ${MENU_DAYS[day].toLowerCase()} entero`;
+    elements.planDialogCurrent.textContent = recipe ? `Ahora: ${displayTitle(recipe.title)}` : "";
+    elements.planPick.hidden = !course;
+    elements.planSwap.hidden = Boolean(course) && !recipe;
+    elements.planSwapTitle.textContent = course ? "O llévalo a otro día" : "Cambiarlo por el…";
+    elements.planDays.innerHTML = renderDayChoices(day);
+    elements.planRemove.hidden = !recipe;
+    elements.planSearch.value = "";
+    if (course) {
+      renderSuggestions();
+    }
+    elements.planDialog.showModal();
+    elements.planDialog.scrollTop = 0;
+  }
+
+  function updatePlan(message) {
+    const { firsts, seconds } = state.plan;
+    saveWeeklyPlan(firsts, seconds, true);
+    renderWeeklyPlan(firsts, seconds, true);
+    // Si se ha elegido a mano se respeta, pero se avisa.
+    const clashes = MENU_DAYS.filter((_, day) => dishFamily(firsts[day]) && dishFamily(seconds[day]));
+    const warning = clashes.length ? ` Ojo: el ${clashes.join(" y el ").toLowerCase()} coinciden dos platos de arroz, pasta o legumbre.` : "";
+    elements.plannerStatus.textContent = message + warning;
+    elements.planDialog.close();
+  }
+
+  function onPlanDialogClick(event) {
+    // Tocar fuera de la ventana la cierra.
+    if (event.target === elements.planDialog || event.target.closest("[data-plan-close]")) {
+      elements.planDialog.close();
+      return;
+    }
+    const { day, course, queue } = state.picker;
+    const option = event.target.closest("[data-pick]");
+    if (option) {
+      const recipe = state.recipes.find((item) => item.id === option.dataset.pick);
+      state.plan[course][day] = recipe;
+      updatePlan(`Puesto «${displayTitle(recipe.title)}» el ${MENU_DAYS[day].toLowerCase()}.`);
+      return;
+    }
+    const swap = event.target.closest("[data-swap]");
+    if (swap) {
+      const target = Number(swap.dataset.swap);
+      (course ? [course] : ["firsts", "seconds"]).forEach((key) => {
+        const list = state.plan[key];
+        [list[day], list[target]] = [list[target], list[day]];
+      });
+      updatePlan(`Cambiado: ${MENU_DAYS[day].toLowerCase()} por ${MENU_DAYS[target].toLowerCase()}.`);
+      return;
+    }
+    if (event.target.closest("#plan-more")) {
+      state.picker.offset = state.picker.offset + SUGGESTIONS < queue.length ? state.picker.offset + SUGGESTIONS : 0;
+      renderSuggestions();
+      return;
+    }
+    if (event.target.closest("#plan-remove")) {
+      state.plan[course][day] = null;
+      updatePlan(`Quitado el ${COURSES[course].label.toLowerCase()} del ${MENU_DAYS[day].toLowerCase()}.`);
+    }
+  }
+
+  function setupPlanEditing() {
+    elements.weeklyPlan.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-plan-day]");
+      if (button) {
+        openPlanDialog(Number(button.dataset.planDay), button.dataset.planCourse || "");
+      }
+    });
+    elements.planDialog.addEventListener("click", onPlanDialogClick);
+    elements.planSearch.addEventListener("input", renderSuggestions);
   }
 
   function describeWeeklyPlan(source, allowFallback, counts) {
@@ -1430,6 +1570,7 @@
     });
 
     elements.generatePlanButton.addEventListener("click", generateWeeklyPlan);
+    setupPlanEditing();
 
     document.addEventListener("click", (event) => {
       const habitual = event.target.closest("[data-habitual-id]");
@@ -1548,6 +1689,17 @@
     elements.generatePlanButton = qs("#generate-plan-button");
     elements.plannerStatus = qs("#planner-status");
     elements.weeklyPlan = qs("#weekly-plan");
+    elements.planDialog = qs("#plan-dialog");
+    elements.planDialogTitle = qs("#plan-dialog-title");
+    elements.planDialogCurrent = qs("#plan-dialog-current");
+    elements.planPick = qs("#plan-pick");
+    elements.planOptions = qs("#plan-options");
+    elements.planMore = qs("#plan-more");
+    elements.planSearch = qs("#plan-search");
+    elements.planSwap = qs("#plan-swap");
+    elements.planSwapTitle = qs("#plan-swap-title");
+    elements.planDays = qs("#plan-days");
+    elements.planRemove = qs("#plan-remove");
   }
 
   function startApp() {

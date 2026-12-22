@@ -454,6 +454,198 @@ select {
   text-transform: uppercase;
 }
 
+/* iPad en vertical: primero y segundo uno debajo del otro. */
+@media (min-width: 641px) and (max-width: 860px) {
+  .day-card {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .day-card h3 {
+    grid-row: span 2;
+  }
+}
+
+.plan-slot {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.plan-slot .plan-dish {
+  flex: 1;
+}
+
+.plan-change,
+.plan-move-day {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--olive-dark);
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.plan-change {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 62px;
+  margin: 8px 8px 8px 0;
+  border-radius: 10px;
+  font-size: 0.72rem;
+}
+
+.plan-change span {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.plan-move-day {
+  min-height: 34px;
+  border-radius: 999px;
+  padding: 0 10px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.plan-change:hover,
+.plan-move-day:hover {
+  border-color: var(--olive);
+}
+
+/* Ventana para cambiar un plato o moverlo de día. */
+.plan-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 18px 18px;
+  overscroll-behavior: contain;
+}
+
+.plan-dialog::backdrop {
+  background: rgba(45, 37, 28, 0.5);
+}
+
+.plan-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  background: var(--paper);
+  padding: 16px 0 8px;
+}
+
+.plan-dialog h2 {
+  margin: 0;
+  color: var(--clay-dark);
+  font-size: 1.3rem;
+}
+
+.plan-dialog h3 {
+  margin: 14px 0 8px;
+  font-size: 1rem;
+}
+
+.plan-dialog p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.plan-options {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.plan-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  padding: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plan-option:hover {
+  border-color: var(--olive);
+}
+
+.plan-option img {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.plan-option span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.plan-option small {
+  color: var(--muted);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.plan-dialog label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: 700;
+}
+
+.plan-dialog input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.plan-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plan-days button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  padding: 0 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#plan-remove {
+  margin-top: 16px;
+}
+
+.plan-dialog [hidden] {
+  display: none;
+}
+
 .plan-dish {
   display: flex;
   align-items: center;

@@ -8,9 +8,9 @@
     <title>Recetario familiar</title>
     <meta name="theme-color" content="#fbf7ed">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23f3ead8%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2742%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%237c432c%27%3ER%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261213h">
-    <link rel="stylesheet" href="assets/css/tema.css?v=20261213h">
-    <link rel="stylesheet" href="assets/css/sorpresa.css?v=20261213h">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261222a">
+    <link rel="stylesheet" href="assets/css/tema.css?v=20261222a">
+    <link rel="stylesheet" href="assets/css/sorpresa.css?v=20261222a">
   </head>
   <body>
     <div class="app-shell" id="app">
@@ -135,6 +135,31 @@
             <div class="weekly-plan" id="weekly-plan" aria-live="polite"></div>
           </section>
 
+          <dialog class="plan-dialog" id="plan-dialog" aria-labelledby="plan-dialog-title">
+            <div class="plan-dialog-header">
+              <div>
+                <h2 id="plan-dialog-title"></h2>
+                <p id="plan-dialog-current"></p>
+              </div>
+              <button class="ghost-button" type="button" data-plan-close>Cerrar</button>
+            </div>
+
+            <section id="plan-pick">
+              <h3>Poner otro plato</h3>
+              <div class="plan-options" id="plan-options"></div>
+              <button class="ghost-button" type="button" id="plan-more">Ver otras ideas</button>
+              <label for="plan-search">O busca el que quieras</label>
+              <input id="plan-search" type="search" placeholder="Nombre de la receta..." autocomplete="off">
+            </section>
+
+            <section id="plan-swap">
+              <h3 id="plan-swap-title"></h3>
+              <div class="plan-days" id="plan-days"></div>
+            </section>
+
+            <button class="ghost-button danger-button" type="button" id="plan-remove">Quitar este plato</button>
+          </dialog>
+
           <p class="active-summary" id="active-summary"></p>
           <div class="empty-state" id="empty-state" hidden>
             <h2>No hay recetas con esos filtros</h2>
@@ -150,12 +175,12 @@
 
     <button class="to-top" id="to-top" type="button" aria-label="Volver arriba">↑</button>
 
-    <script src="assets/js/formato.js?v=20261213h" defer></script>
+    <script src="assets/js/formato.js?v=20261222a" defer></script>
 
-    <script src="assets/js/sync.js?v=20261213h" defer></script>
-    <script src="assets/js/main.js?v=20261213h" defer></script>
-    <script src="assets/js/extras.js?v=20261213h" defer></script>
-    <script src="assets/js/sorpresa.js?v=20261213h" defer></script>
-    <script src="assets/js/novedades.js?v=20261213h" defer></script>
+    <script src="assets/js/sync.js?v=20261222a" defer></script>
+    <script src="assets/js/main.js?v=20261222a" defer></script>
+    <script src="assets/js/extras.js?v=20261222a" defer></script>
+    <script src="assets/js/sorpresa.js?v=20261222a" defer></script>
+    <script src="assets/js/novedades.js?v=20261222a" defer></script>
   </body>
 </html>
