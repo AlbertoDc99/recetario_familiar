@@ -5,33 +5,34 @@
   // Sale una sola vez (después de la felicitación si es el cumpleaños) y se puede abrir
   // cuando se quiera con el botón ✨ de la cabecera, el enlace del pie o «Ver novedades».
   // Para volver a mostrarla a todo el mundo, sube el número de VERSION.
-  const VERSION = "2026-12";
+  const VERSION = "2026-12-b";
   const SEEN_KEY = "recetario_novedades_vistas";
 
   const SLIDES = [
     {
-      icon: "✨",
-      title: "La web estrena look",
-      text: "Colores más cálidos, fotos más grandes y entrada sin contraseña. Todo sigue en su sitio.",
+      icon: "🧭",
+      title: "Todo más a mano",
+      text: "Recetas, Favoritas, Menú y Nueva están ahora siempre a un toque.",
       tone: "sun",
+      target: ".tab-bar, .header-actions", // la primera de la lista que se vea
     },
     {
-      icon: "✏️",
-      title: "Ahora puedes editar tú",
-      text: "Añade recetas con «Nueva» y corrige cualquiera con «✏️ Editar». Un solo botón guarda y publica.",
-      tone: "berry",
-      target: ".header-actions a[href^='admin.html#nueva']",
-    },
-    {
-      icon: "📷",
-      title: "Fotos y favoritas",
-      text: "Sube fotos desde el móvil y marca tus recetas favoritas con la ⭐.",
+      icon: "📅",
+      title: "El menú, a tu gusto",
+      text: "Cambia el plato que no te apetezca o arrástralo por ⠿ a otro día. En la portada verás qué toca hoy.",
       tone: "sea",
+      target: ".tab-bar [data-nav='menu'], .header-actions [data-nav='menu']",
+    },
+    {
+      icon: "🍴",
+      title: "Tus platos de diario",
+      text: "Pulsa los cubiertos en una receta y podrá salir en el menú de la semana.",
+      tone: "berry",
     },
     {
       icon: "👩‍🍳",
-      title: "Más cómodo en la cocina",
-      text: "Modo cocina con letra grande y pasos que se tachan. Cada receta se imprime limpia.",
+      title: "Cocina paso a paso",
+      text: "En modo cocina, toca un paso para tacharlo y se marca el siguiente. Así siempre sabes por dónde vas.",
       tone: "clay",
     },
   ];
@@ -86,9 +87,12 @@
 
   function placeRing(selector) {
     const ring = root.querySelector(".tour-ring");
-    const target = selector ? document.querySelector(selector) : null;
-    const rect = target?.getBoundingClientRect();
-    if (!rect || !rect.width || !rect.height) {
+    // Según la pantalla, el botón está arriba o en la barra de abajo: se señala el que se vea.
+    const rect = (selector ? selector.split(", ").map((part) => document.querySelector(part)).filter(Boolean) : [])
+      .map((element) => element.getBoundingClientRect())
+      .find((box) => box.width && box.height);
+    root.classList.toggle("ring-bottom", Boolean(rect) && rect.top > window.innerHeight / 2);
+    if (!rect) {
       root.classList.remove("has-ring");
       return;
     }

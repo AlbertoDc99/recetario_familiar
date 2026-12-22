@@ -562,3 +562,16 @@ button:active,
     padding-bottom: 0;
   }
 }
+
+/* La guía deja a la vista la barra de abajo cuando la está señalando. */
+.tour.ring-bottom {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 560px) {
+  .tour.ring-bottom .tour-card {
+    width: calc(100% - 20px);
+    border-radius: 28px;
+    padding-bottom: 0;
+  }
+}
