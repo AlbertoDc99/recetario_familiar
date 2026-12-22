@@ -444,7 +444,7 @@ select {
   font-size: 1.05rem;
 }
 
-.day-card h3 span {
+.day-card h3 .plan-today {
   border-radius: 999px;
   background: var(--clay-dark);
   color: #fff;
@@ -477,8 +477,7 @@ select {
   flex: 1;
 }
 
-.plan-change,
-.plan-move-day {
+.plan-change {
   border: 1px solid var(--line);
   background: var(--paper);
   color: var(--olive-dark);
@@ -504,17 +503,140 @@ select {
   line-height: 1;
 }
 
-.plan-move-day {
-  min-height: 34px;
-  border-radius: 999px;
-  padding: 0 10px;
-  font-size: 0.74rem;
-  white-space: nowrap;
+.plan-change:hover {
+  border-color: var(--olive);
 }
 
-.plan-change:hover,
-.plan-move-day:hover {
-  border-color: var(--olive);
+/* Arrastrar platos y días. */
+.plan-hint {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.plan-slot[data-drag],
+.day-card h3[data-drag],
+.plan-ghost {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.plan-slot a,
+.plan-slot img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.plan-grip {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+[data-drag],
+[data-drag] .plan-grip {
+  cursor: grab;
+}
+
+/* Desde el asa se arrastra con el dedo sin que la página se desplace. */
+[data-drag] .plan-grip {
+  touch-action: none;
+}
+
+.plan-slot > .plan-dish {
+  padding-left: 2px;
+}
+
+.plan-day-name {
+  display: flex;
+  align-items: center;
+}
+
+.day-card h3 .plan-grip {
+  align-self: stretch;
+  min-width: 28px;
+  min-height: 36px;
+  margin-left: -8px;
+}
+
+.is-dragged {
+  opacity: 0.35;
+}
+
+.is-drop {
+  outline: 3px dashed var(--olive);
+  outline-offset: 2px;
+}
+
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.plan-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  margin: 0;
+  border: 2px solid var(--olive);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 16px 32px rgba(58, 42, 24, 0.28);
+  pointer-events: none;
+}
+
+h3.plan-ghost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 1.05rem;
+}
+
+.plan-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.plan-scope button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.plan-scope button[aria-pressed="true"] {
+  border-color: var(--olive-dark);
+  background: var(--olive-dark);
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .plan-slot .plan-thumb {
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .plan-slot .plan-dish {
+    gap: 9px;
+  }
+
+  .plan-change {
+    min-width: 56px;
+    margin-right: 6px;
+  }
 }
 
 /* Ventana para cambiar un plato o moverlo de día. */

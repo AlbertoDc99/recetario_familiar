@@ -696,6 +696,7 @@
   }
 
   function route() {
+    state.planDrag?.cancelar();
     if (elements.planDialog.open) {
       elements.planDialog.close();
     }
@@ -1146,16 +1147,17 @@
     state.plan = { firsts: fill(firsts), seconds: fill(seconds), edited };
     const today = (new Date().getDay() + 6) % 7;
     elements.weeklyPlan.innerHTML = MENU_DAYS.map((day, index) => `
-      <article class="day-card${index === today ? " is-today" : ""}">
-        <h3>
-          ${day}${index === today ? " <span>Hoy</span>" : ""}
-          <button class="plan-move-day" type="button" data-plan-day="${index}" aria-label="Cambiar de sitio el ${day.toLowerCase()} entero">⇄ Mover día</button>
+      <article class="day-card${index === today ? " is-today" : ""}" data-day="${index}">
+        <h3 data-drag="day" data-day="${index}">
+          <span class="plan-day-name"><span class="plan-grip" aria-hidden="true">⠿</span>${day}</span>
+          ${index === today ? '<span class="plan-today">Hoy</span>' : ""}
         </h3>
         ${renderPlanSlot(state.plan.firsts[index], index, "firsts")}
         ${renderPlanSlot(state.plan.seconds[index], index, "seconds")}
       </article>
     `).join("");
     elements.generatePlanButton.textContent = "Crear otro menú";
+    elements.planHint.hidden = false;
   }
 
   const COURSES = { firsts: { label: "Primero", subcategory: "Primeros" }, seconds: { label: "Segundo", subcategory: "Segundos" } };
@@ -1164,7 +1166,8 @@
   function renderPlanSlot(recipe, day, course) {
     const label = recipe ? "Cambiar" : "Elegir";
     return `
-      <div class="plan-slot">
+      <div class="plan-slot" data-day="${day}" data-course="${course}"${recipe ? ' data-drag="dish"' : ""}>
+        <span class="plan-grip" aria-hidden="true">${recipe ? "⠿" : ""}</span>
         ${renderPlannerRecipe(recipe, COURSES[course].label)}
         <button class="plan-change" type="button" data-plan-day="${day}" data-plan-course="${course}" aria-label="${label} el ${COURSES[course].label.toLowerCase()} del ${MENU_DAYS[day].toLowerCase()}">
           <span aria-hidden="true">✎</span>${label}
@@ -1211,23 +1214,38 @@
     elements.planMore.hidden = words.length > 0 || queue.length <= SUGGESTIONS;
   }
 
-  // Sin «course» se mueve el día entero; con él, solo ese plato.
   function openPlanDialog(day, course) {
-    const recipe = course ? state.plan[course][day] : null;
-    state.picker = { day, course, queue: course ? suggestionsFor(day, course) : [], offset: 0 };
-    elements.planDialogTitle.textContent = course ? `${MENU_DAYS[day]} · ${COURSES[course].label}` : `Mover el ${MENU_DAYS[day].toLowerCase()} entero`;
+    const recipe = state.plan[course][day];
+    state.picker = { day, course, queue: suggestionsFor(day, course), offset: 0 };
+    elements.planDialogTitle.textContent = `${MENU_DAYS[day]} · ${COURSES[course].label}`;
     elements.planDialogCurrent.textContent = recipe ? `Ahora: ${displayTitle(recipe.title)}` : "";
-    elements.planPick.hidden = !course;
-    elements.planSwap.hidden = Boolean(course) && !recipe;
-    elements.planSwapTitle.textContent = course ? "O llévalo a otro día" : "Cambiarlo por el…";
+    // Un hueco vacío no se puede llevar a otro día, pero el día entero sí.
+    elements.planScope.hidden = !recipe;
+    setPlanScope(!recipe);
     elements.planDays.innerHTML = renderDayChoices(day);
     elements.planRemove.hidden = !recipe;
     elements.planSearch.value = "";
-    if (course) {
-      renderSuggestions();
-    }
+    renderSuggestions();
     elements.planDialog.showModal();
     elements.planDialog.scrollTop = 0;
+  }
+
+  function setPlanScope(wholeDay) {
+    state.picker.wholeDay = wholeDay;
+    elements.planSwapTitle.textContent = wholeDay ? "O cambia el día entero por el…" : "O llévalo a otro día";
+    elements.planScope.querySelectorAll("[data-scope]").forEach((button) => {
+      button.setAttribute("aria-pressed", String((button.dataset.scope === "day") === wholeDay));
+    });
+  }
+
+  // Intercambia dos días; sin «course», los dos platos.
+  function swapPlan(day, target, course) {
+    (course ? [course] : ["firsts", "seconds"]).forEach((key) => {
+      const list = state.plan[key];
+      [list[day], list[target]] = [list[target], list[day]];
+    });
+    const what = course ? `el ${COURSES[course].label.toLowerCase()} del` : "el";
+    updatePlan(`Cambiado: ${what} ${MENU_DAYS[day].toLowerCase()} por el del ${MENU_DAYS[target].toLowerCase()}.`);
   }
 
   function updatePlan(message) {
@@ -1255,14 +1273,14 @@
       updatePlan(`Puesto «${displayTitle(recipe.title)}» el ${MENU_DAYS[day].toLowerCase()}.`);
       return;
     }
+    const scope = event.target.closest("[data-scope]");
+    if (scope) {
+      setPlanScope(scope.dataset.scope === "day");
+      return;
+    }
     const swap = event.target.closest("[data-swap]");
     if (swap) {
-      const target = Number(swap.dataset.swap);
-      (course ? [course] : ["firsts", "seconds"]).forEach((key) => {
-        const list = state.plan[key];
-        [list[day], list[target]] = [list[target], list[day]];
-      });
-      updatePlan(`Cambiado: ${MENU_DAYS[day].toLowerCase()} por ${MENU_DAYS[target].toLowerCase()}.`);
+      swapPlan(day, Number(swap.dataset.swap), state.picker.wholeDay ? "" : course);
       return;
     }
     if (event.target.closest("#plan-more")) {
@@ -1280,11 +1298,12 @@
     elements.weeklyPlan.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-plan-day]");
       if (button) {
-        openPlanDialog(Number(button.dataset.planDay), button.dataset.planCourse || "");
+        openPlanDialog(Number(button.dataset.planDay), button.dataset.planCourse);
       }
     });
     elements.planDialog.addEventListener("click", onPlanDialogClick);
     elements.planSearch.addEventListener("input", renderSuggestions);
+    state.planDrag = window.RecetarioArrastrar.activar(elements.weeklyPlan, (from, target) => swapPlan(from.day, target, from.course));
   }
 
   function describeWeeklyPlan(source, allowFallback, counts) {
@@ -1692,11 +1711,11 @@
     elements.planDialog = qs("#plan-dialog");
     elements.planDialogTitle = qs("#plan-dialog-title");
     elements.planDialogCurrent = qs("#plan-dialog-current");
-    elements.planPick = qs("#plan-pick");
     elements.planOptions = qs("#plan-options");
     elements.planMore = qs("#plan-more");
     elements.planSearch = qs("#plan-search");
-    elements.planSwap = qs("#plan-swap");
+    elements.planScope = qs("#plan-scope");
+    elements.planHint = qs("#plan-hint");
     elements.planSwapTitle = qs("#plan-swap-title");
     elements.planDays = qs("#plan-days");
     elements.planRemove = qs("#plan-remove");

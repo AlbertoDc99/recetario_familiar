@@ -2,7 +2,7 @@
   "use strict";
 
   // Sorpresa de cumpleaños: aparece sola cada 11 de diciembre, hasta MAX_AUTO_SHOWS veces por dispositivo
-  // y año. Después sigue el botón 🎉 de la cabecera (ese día), y también se puede ver con ?sorpresa.
+  // y año. El botón 🎉 de la cabecera permite verla cuando se quiera, y también se puede con ?sorpresa.
   const BIRTHDAY_MONTH = 11; // diciembre (los meses empiezan en 0)
   const BIRTHDAY_DAY = 11;
   const MAX_AUTO_SHOWS = 3;
@@ -310,20 +310,15 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "ghost-button party-button";
-    button.setAttribute("aria-label", "Ver la sorpresa de cumpleaños otra vez");
-    button.title = "Ver la sorpresa otra vez";
+    button.setAttribute("aria-label", "Ver la felicitación de cumpleaños");
+    button.title = "La felicitación de cumpleaños";
     button.textContent = "🎉";
-    button.addEventListener("click", showSurprise);
+    button.addEventListener("click", showWhenPhotoReady);
     actions.prepend(button);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    if (!isBirthday && !forced) {
-      return;
-    }
-    if (isBirthday) {
-      addReplayButton();
-    }
+    addReplayButton();
     if (forced || autoShow) {
       if (!forced) {
         countAutoShow();
