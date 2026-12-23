@@ -8,10 +8,10 @@
     <title>Recetario familiar</title>
     <meta name="theme-color" content="#fbf7ed">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23f3ead8%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2742%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%237c432c%27%3ER%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261222l">
-    <link rel="stylesheet" href="assets/css/tema.css?v=20261222l">
-    <link rel="stylesheet" href="assets/css/sorpresa.css?v=20261222l">
-    <link rel="stylesheet" href="assets/css/uso.css?v=20261222l">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261223c">
+    <link rel="stylesheet" href="assets/css/tema.css?v=20261223c">
+    <link rel="stylesheet" href="assets/css/sorpresa.css?v=20261223c">
+    <link rel="stylesheet" href="assets/css/uso.css?v=20261223c">
   </head>
   <body>
     <div class="app-shell" id="app">
@@ -93,7 +93,7 @@
             <div class="planner-header">
               <div>
                 <p class="eyebrow">Organizar la semana</p>
-                <h2 id="planner-title">Planificador de menús</h2>
+                <h2 id="planner-title">Menú semanal</h2>
               </div>
               <button class="primary-button" id="generate-plan-button" type="button">Crear menú</button>
             </div>
@@ -115,7 +115,7 @@
             </div>
 
             <p class="planner-status" id="planner-status">Pulsa los cubiertos en las recetas de diario para que el menú use platos de los que hacéis en casa.</p>
-            <p class="plan-hint" id="plan-hint" hidden>Para cambiar un plato de día, arrástralo por ⠿.</p>
+            <p class="plan-hint" id="plan-hint" hidden>Arrastra un plato por ⠿ hasta otro para cambiarlos, o hasta el nombre de un día para llevarlo allí.</p>
             <div class="weekly-plan" id="weekly-plan" aria-live="polite"></div>
           </section>
 
@@ -129,7 +129,7 @@
             </div>
 
             <section id="plan-pick">
-              <h3>Poner otro plato</h3>
+              <div class="plan-scope" id="plan-kinds" role="group" aria-label="Tipo de plato"></div>
               <div class="plan-options" id="plan-options"></div>
               <button class="ghost-button" type="button" id="plan-more">Ver otras ideas</button>
               <label for="plan-search">O busca el que quieras</label>
@@ -171,6 +171,8 @@
       <a data-nav="menu" href="#menu-semanal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Menú</a>
       <a href="admin.html#nueva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva</a>
     </nav>
+
+    <div class="plan-toast" id="plan-toast" role="status" hidden></div>
 
     <button class="helper-ball" id="helper-ball" type="button" aria-label="¿Qué cocino con lo que tengo?">
       <span class="helper-bubble" id="helper-bubble" hidden>¿Qué cocinamos?</span>
@@ -220,13 +222,13 @@
 
     <button class="to-top" id="to-top" type="button" aria-label="Volver arriba">↑</button>
 
-    <script src="assets/js/formato.js?v=20261222l" defer></script>
+    <script src="assets/js/formato.js?v=20261223c" defer></script>
 
-    <script src="assets/js/sync.js?v=20261222l" defer></script>
-    <script src="assets/js/arrastrar.js?v=20261222l" defer></script>
-    <script src="assets/js/main.js?v=20261222l" defer></script>
-    <script src="assets/js/extras.js?v=20261222l" defer></script>
-    <script src="assets/js/sorpresa.js?v=20261222l" defer></script>
-    <script src="assets/js/novedades.js?v=20261222l" defer></script>
+    <script src="assets/js/sync.js?v=20261223c" defer></script>
+    <script src="assets/js/arrastrar.js?v=20261223c" defer></script>
+    <script src="assets/js/main.js?v=20261223c" defer></script>
+    <script src="assets/js/extras.js?v=20261223c" defer></script>
+    <script src="assets/js/sorpresa.js?v=20261223c" defer></script>
+    <script src="assets/js/novedades.js?v=20261223c" defer></script>
   </body>
 </html>

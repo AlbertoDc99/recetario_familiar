@@ -9,6 +9,7 @@
   const HELPER_KEY = "recetario_ayudante_visto";
   // Lo más corriente en estas recetas, para elegir tocando.
   const COMMON_INGREDIENTS = ["Pollo", "Huevos", "Patatas", "Arroz", "Pasta", "Tomate", "Queso", "Jamón", "Carne picada", "Cerdo", "Ternera", "Salmón", "Atún", "Gambas", "Merluza", "Calabacín", "Berenjena", "Pimiento", "Zanahoria", "Puerro", "Champiñones", "Espinacas", "Nata", "Yogur", "Limón", "Manzana", "Naranja", "Chocolate"];
+  const SAUCES = "Salsas y bases"; // no son un plato: no se proponen para el menú
   const PLAN_KEY = "recetario_menu_v1";
   const HABITUAL_KEY = "recetario_habituales_v1";
   // Lo que ya se ha publicado se sigue aplicando un rato, hasta que la web se actualiza.
@@ -1123,7 +1124,7 @@
   }
 
   function plannerBasePool(subcategory) {
-    return state.recipes.filter((recipe) => recipe.category === "Salado" && recipe.subcategory === subcategory);
+    return state.recipes.filter((recipe) => recipe.category === "Salado" && recipe.subcategory === subcategory && recipe.type !== SAUCES);
   }
 
   function plannerTrustedPool(subcategory, source) {
@@ -1148,15 +1149,6 @@
   }
 
   function renderPlannerRecipe(recipe, course) {
-    if (!recipe) {
-      return `
-        <div class="plan-dish is-missing">
-          <span class="plan-thumb" aria-hidden="true">?</span>
-          <span class="plan-text"><small>${course}</small><strong>Sin plato</strong></span>
-        </div>
-      `;
-    }
-
     return `
       <a class="plan-dish" href="#receta/${encodeURIComponent(recipe.id)}">
         ${thumbnail(recipe, "plan-thumb")}
@@ -1222,7 +1214,7 @@
       }
     }
     // Si no hay forma de evitarlo, mejor dejar el hueco que poner dos arroces.
-    best.seconds = best.seconds.map((recipe, day) => (dishFamily(recipe) && dishFamily(best.firsts[day]) ? null : recipe));
+    best.seconds = best.seconds.map((recipe, day) => (isWholeMeal(best.firsts[day]) || (dishFamily(recipe) && dishFamily(best.firsts[day])) ? null : recipe));
     return best;
   }
 
@@ -1245,18 +1237,55 @@
     const trustedSecondCount = plannerTrustedPool("Segundos", source).length;
     const { firsts, seconds } = buildWeek(source, allowFallback);
     const firstsEnough = firsts.filter(Boolean).length >= MENU_DAYS.length;
-    const secondsEnough = seconds.filter(Boolean).length >= MENU_DAYS.length;
+    const secondsEnough = seconds.filter((recipe, day) => recipe || isWholeMeal(firsts[day])).length >= MENU_DAYS.length;
     const usedFallback = allowFallback && (trustedFirstCount < MENU_DAYS.length || trustedSecondCount < MENU_DAYS.length);
 
-    saveWeeklyPlan(firsts, seconds);
-    renderWeeklyPlan(firsts, seconds);
+    const days = MENU_DAYS.map((_, day) => compactDishes([firsts[day], seconds[day]]));
+    saveWeeklyPlan(days);
+    renderWeeklyPlan(days);
     describeWeeklyPlan(source, allowFallback, { firstsEnough, secondsEnough, usedFallback });
   }
 
-  function saveWeeklyPlan(firsts, seconds, edited = false) {
+  // El menú es una lista de platos por día, los que se quieran.
+  // El nombre y el orden (aperitivo, primero, segundo, postre) salen de cada receta.
+  const KINDS = {
+    Aperitivos: { label: "Aperitivo", order: 0 },
+    Primeros: { label: "Primero", order: 1 },
+    Segundos: { label: "Segundo", order: 2 },
+    Postres: { label: "Postre", order: 3 },
+  };
+  const MAX_DISHES = 5;
+
+  function kindOf(recipe) {
+    if (recipe.category === "Tapas") {
+      return "Aperitivos";
+    }
+    if (recipe.category === "Dulce") {
+      return "Postres";
+    }
+    return recipe.subcategory === "Segundos" ? "Segundos" : "Primeros";
+  }
+
+  function isMain(recipe) {
+    return ["Primeros", "Segundos"].includes(kindOf(recipe));
+  }
+
+  function isWholeMeal(recipe) {
+    return /\b(cocido|fabada|puchero)\b/.test(normalize(recipe?.title));
+  }
+
+  function compactDishes(dishes) {
+    return dishes.filter(Boolean).sort((left, right) => KINDS[kindOf(left)].order - KINDS[kindOf(right)].order);
+  }
+
+  function dishLabel(recipe, dishes) {
+    return isMain(recipe) && dishes.filter(isMain).length === 1 ? "Plato único" : KINDS[kindOf(recipe)].label;
+  }
+
+  function saveWeeklyPlan(days, edited = false) {
     state.planOld = false;
     try {
-      localStorage.setItem(PLAN_KEY, JSON.stringify({ firsts: firsts.map((r) => r?.id), seconds: seconds.map((r) => r?.id), edited, saved: Date.now() }));
+      localStorage.setItem(PLAN_KEY, JSON.stringify({ days: days.map((dishes) => dishes.map((recipe) => recipe.id)), edited, saved: Date.now() }));
     } catch {
       // Sin espacio: el menú dura lo que la visita.
     }
@@ -1270,25 +1299,27 @@
       }
       const find = (id) => state.recipes.find((recipe) => recipe.id === id);
       state.planOld = Boolean(saved.saved) && Date.now() - saved.saved > 8 * 24 * 60 * 60 * 1000;
-      renderWeeklyPlan(saved.firsts.map(find), saved.seconds.map(find), Boolean(saved.edited));
+      // Los menús guardados antes tenían siempre un primero y un segundo.
+      const days = saved.days || MENU_DAYS.map((_, day) => [saved.firsts[day], saved.seconds[day]]);
+      renderWeeklyPlan(days.map((ids) => compactDishes(ids.map(find))), Boolean(saved.edited));
       elements.plannerStatus.textContent = "Este es el último menú que creaste.";
     } catch {
       // Menú guardado ilegible: se ignora.
     }
   }
 
-  function renderWeeklyPlan(firsts, seconds, edited = false) {
-    const fill = (list) => MENU_DAYS.map((_, day) => list[day] || null);
-    state.plan = { firsts: fill(firsts), seconds: fill(seconds), edited };
+  function renderWeeklyPlan(days, edited = false) {
+    state.plan = { days, edited };
     const today = (new Date().getDay() + 6) % 7;
     elements.weeklyPlan.innerHTML = MENU_DAYS.map((day, index) => `
       <article class="day-card${index === today ? " is-today" : ""}" data-day="${index}">
-        <h3>
-          ${day}
-          ${index === today ? '<span class="plan-today">Hoy</span>' : ""}
-        </h3>
-        ${renderPlanSlot(state.plan.firsts[index], index, "firsts")}
-        ${renderPlanSlot(state.plan.seconds[index], index, "seconds")}
+        <div class="day-head">
+          <h3>${day}${index === today ? ' <span class="plan-today">Hoy</span>' : ""}</h3>
+          ${days[index].length < MAX_DISHES ? `<button class="plan-add" type="button" data-plan-day="${index}" aria-label="Añadir un plato al ${day.toLowerCase()}">＋ Añadir</button>` : ""}
+        </div>
+        <div class="day-dishes">
+          ${days[index].map((recipe, position) => renderPlanSlot(recipe, index, position)).join("") || '<p class="day-empty">Sin nada pensado</p>'}
+        </div>
       </article>
     `).join("");
     elements.generatePlanButton.textContent = "Crear otro menú";
@@ -1304,7 +1335,7 @@
       return;
     }
     const shown = state.shownDay ?? today;
-    const dishes = [["Primero", state.plan.firsts[shown]], ["Segundo", state.plan.seconds[shown]]];
+    const dishes = state.plan.days[shown];
     elements.todayCard.innerHTML = `
       <div class="today-header">
         <h2>${shown === today ? "Hoy, " : ""}${shown === today ? MENU_DAYS[shown].toLowerCase() : MENU_DAYS[shown]}</h2>
@@ -1313,32 +1344,31 @@
       <div class="today-days" role="group" aria-label="Día de la semana">
         ${MENU_DAYS.map((day, index) => `<button type="button" data-show-day="${index}" aria-pressed="${index === shown}" aria-label="${day}"${index === today ? ' class="is-today"' : ""}>${day.slice(0, 3)}</button>`).join("")}
       </div>
-      <div class="today-dishes">${dishes.map(([label, recipe]) => renderPlannerRecipe(recipe, label)).join("")}</div>
+      <div class="today-dishes">${dishes.map((recipe) => renderPlannerRecipe(recipe, dishLabel(recipe, dishes))).join("") || '<p class="day-empty">Sin nada pensado</p>'}</div>
     `;
   }
 
-  const COURSES = { firsts: { label: "Primero", subcategory: "Primeros" }, seconds: { label: "Segundo", subcategory: "Segundos" } };
   const SUGGESTIONS = 4;
 
-  function renderPlanSlot(recipe, day, course) {
-    const label = recipe ? "Cambiar" : "Elegir";
+  function renderPlanSlot(recipe, day, position) {
+    const label = dishLabel(recipe, state.plan.days[day]);
     return `
-      <div class="plan-slot" data-day="${day}" data-course="${course}"${recipe ? ' data-drag="dish"' : ""}>
-        <span class="plan-grip" aria-hidden="true">${recipe ? "⠿" : ""}</span>
-        ${renderPlannerRecipe(recipe, COURSES[course].label)}
-        <button class="plan-change" type="button" data-plan-day="${day}" data-plan-course="${course}" aria-label="${label} el ${COURSES[course].label.toLowerCase()} del ${MENU_DAYS[day].toLowerCase()}">
-          <span aria-hidden="true">✎</span>${label}
+      <div class="plan-slot" data-day="${day}" data-position="${position}" data-drag="dish">
+        <span class="plan-grip" aria-hidden="true">⠿</span>
+        ${renderPlannerRecipe(recipe, label)}
+        <button class="plan-change" type="button" data-plan-day="${day}" data-plan-position="${position}" aria-label="Cambiar ${escapeHtml(displayTitle(recipe.title))}, ${MENU_DAYS[day].toLowerCase()}">
+          <span aria-hidden="true">✎</span>Cambiar
         </button>
       </div>
     `;
   }
 
-  // Sugerencias para un hueco: sin repetir platos de la semana ni juntar dos arroces o pastas.
-  function suggestionsFor(day, course) {
-    const used = new Set([...state.plan.firsts, ...state.plan.seconds].filter(Boolean).map((recipe) => recipe.id));
-    const other = state.plan[course === "firsts" ? "seconds" : "firsts"][day];
-    const pool = plannerBasePool(COURSES[course].subcategory)
-      .filter((recipe) => !used.has(recipe.id) && !(dishFamily(recipe) && dishFamily(other)));
+  // Sugerencias de un tipo: sin repetir platos de la semana ni juntar dos arroces o pastas.
+  function suggestionsFor(day, position, kind) {
+    const used = new Set(state.plan.days.flat().map((recipe) => recipe.id));
+    const others = state.plan.days[day].filter((_, index) => index !== position);
+    const pool = state.recipes.filter((recipe) => kindOf(recipe) === kind && recipe.category !== "Sin clasificar" && recipe.type !== SAUCES && !used.has(recipe.id)
+      && !(dishFamily(recipe) && others.some(dishFamily)));
     const source = elements.plannerSource.value;
     const trusted = pool.filter((recipe) => matchesPlannerSource(recipe, source));
     return [...randomOrder(trusted), ...randomOrder(pool.filter((recipe) => !trusted.includes(recipe)))];
@@ -1364,27 +1394,36 @@
     let list = queue.slice(offset, offset + SUGGESTIONS);
     if (words.length) {
       list = state.recipes
-        .filter((recipe) => recipe.category !== "Dulce" && words.every((word) => normalize(recipe.title).includes(word)))
+        .filter((recipe) => words.every((word) => normalize(recipe.title).includes(word)))
         .slice(0, 12);
     }
     elements.planOptions.innerHTML = list.map(renderOption).join("") || '<p class="plan-empty">No hay ninguna receta así.</p>';
     elements.planMore.hidden = words.length > 0 || queue.length <= SUGGESTIONS;
   }
 
-  function openPlanDialog(day, course) {
-    const recipe = state.plan[course][day];
-    state.picker = { day, course, queue: suggestionsFor(day, course), offset: 0 };
-    elements.planDialogTitle.textContent = `${MENU_DAYS[day]} · ${COURSES[course].label}`;
+  // Sin «position» se añade un plato; con ella, se cambia ese.
+  function openPlanDialog(day, position = -1) {
+    const dishes = state.plan.days[day];
+    const recipe = dishes[position];
+    const kinds = dishes.map(kindOf);
+    const missing = ["Primeros", "Segundos", "Aperitivos"].find((kind) => !kinds.includes(kind)) || "Postres";
+    state.picker = { day, position };
+    elements.planDialogTitle.textContent = recipe ? `${MENU_DAYS[day]} · ${dishLabel(recipe, dishes)}` : `Añadir al ${MENU_DAYS[day].toLowerCase()}`;
     elements.planDialogCurrent.textContent = recipe ? `Ahora: ${displayTitle(recipe.title)}` : "";
-    // Un hueco vacío no se puede llevar a otro día, pero el día entero sí.
-    elements.planScope.hidden = !recipe;
-    setPlanScope(!recipe);
-    elements.planDays.innerHTML = renderDayChoices(day);
+    elements.planSwap.hidden = !recipe;
     elements.planRemove.hidden = !recipe;
+    setPlanScope(false);
+    elements.planDays.innerHTML = renderDayChoices(day);
     elements.planSearch.value = "";
-    renderSuggestions();
+    setPlanKind(recipe ? kindOf(recipe) : missing);
     elements.planDialog.showModal();
     elements.planDialog.scrollTop = 0;
+  }
+
+  function setPlanKind(kind) {
+    Object.assign(state.picker, { kind, offset: 0, queue: suggestionsFor(state.picker.day, state.picker.position, kind) });
+    elements.planKinds.innerHTML = Object.keys(KINDS).map((name) => `<button type="button" data-plan-kind="${name}" aria-pressed="${name === kind}">${name}</button>`).join("");
+    renderSuggestions();
   }
 
   function setPlanScope(wholeDay) {
@@ -1395,25 +1434,87 @@
     });
   }
 
-  // Intercambia dos días; sin «course», los dos platos.
-  function swapPlan(day, target, course) {
-    (course ? [course] : ["firsts", "seconds"]).forEach((key) => {
-      const list = state.plan[key];
-      [list[day], list[target]] = [list[target], list[day]];
-    });
-    const what = course ? `el ${COURSES[course].label.toLowerCase()} del` : "el";
-    updatePlan(`Cambiado: ${what} ${MENU_DAYS[day].toLowerCase()} por el del ${MENU_DAYS[target].toLowerCase()}.`);
+  function swapDays(day, target) {
+    const { days } = state.plan;
+    changePlan(() => {
+      [days[day], days[target]] = [days[target], days[day]];
+    }, `Cambiados el ${MENU_DAYS[day].toLowerCase()} y el ${MENU_DAYS[target].toLowerCase()}`);
   }
 
-  function updatePlan(message) {
-    const { firsts, seconds } = state.plan;
-    saveWeeklyPlan(firsts, seconds, true);
-    renderWeeklyPlan(firsts, seconds, true);
-    // Si se ha elegido a mano se respeta, pero se avisa.
-    const clashes = MENU_DAYS.filter((_, day) => dishFamily(firsts[day]) && dishFamily(seconds[day]));
-    const warning = clashes.length ? ` Ojo: el ${clashes.join(" y el ").toLowerCase()} coinciden dos platos de arroz, pasta o legumbre.` : "";
-    elements.plannerStatus.textContent = message + warning;
+  // Encima de otro plato, se cambian; en otro día sin señalar plato, se lleva allí.
+  function moveDish(from, to) {
+    const { days } = state.plan;
+    const recipe = days[from.day][from.position];
+    const other = days[to.day][to.position];
+    changePlan(() => {
+      if (other) {
+        days[from.day][from.position] = other;
+        days[to.day][to.position] = recipe;
+      } else {
+        days[from.day].splice(from.position, 1);
+        days[to.day].push(recipe);
+      }
+    }, other ? `Cambiados: ${displayTitle(recipe.title)} y ${displayTitle(other.title)}` : `${displayTitle(recipe.title)}, al ${MENU_DAYS[to.day].toLowerCase()}`);
+  }
+
+  // Todo cambio pasa por aquí: se guarda y se puede deshacer.
+  function changePlan(change, message, action) {
+    const before = { days: state.plan.days.map((dishes) => [...dishes]), edited: state.plan.edited };
+    change();
+    const days = state.plan.days.map(compactDishes);
+    saveWeeklyPlan(days, true);
+    renderWeeklyPlan(days, true);
     elements.planDialog.close();
+    elements.plannerStatus.textContent = "Tu menú, con los cambios guardados.";
+    showPlanToast(message, [
+      ...(action ? [action] : []),
+      ["Deshacer", () => {
+        saveWeeklyPlan(before.days, before.edited);
+        renderWeeklyPlan(before.days, before.edited);
+      }],
+    ]);
+  }
+
+  let planToastTimer = null;
+
+  function showPlanToast(message, actions) {
+    const box = elements.planToast;
+    box.innerHTML = `<span>${escapeHtml(message)}</span>`;
+    actions.forEach(([label, run]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        box.hidden = true;
+        run();
+      });
+      box.append(button);
+    });
+    box.hidden = false;
+    window.clearTimeout(planToastTimer);
+    planToastTimer = window.setTimeout(() => {
+      box.hidden = true;
+    }, 7000);
+  }
+
+  function pickDish(recipe) {
+    const { day, position } = state.picker;
+    const dishes = state.plan.days[day];
+    const others = dishes.filter((_, index) => index !== position);
+    const extraMain = isWholeMeal(recipe) && others.some(isMain);
+    const clash = dishFamily(recipe) && others.some(dishFamily);
+    changePlan(() => {
+      if (position < 0) {
+        dishes.push(recipe);
+      } else {
+        dishes[position] = recipe;
+      }
+    }, `${displayTitle(recipe.title)}, el ${MENU_DAYS[day].toLowerCase()}${clash ? ". Ojo, ya hay otro plato de arroz, pasta o legumbre" : ""}`,
+    extraMain ? ["Solo ese plato", () => {
+      changePlan(() => {
+        state.plan.days[day] = state.plan.days[day].filter((dish) => dish.id === recipe.id || !isMain(dish));
+      }, `${displayTitle(recipe.title)}, de plato único`);
+    }] : null);
   }
 
   function onPlanDialogClick(event) {
@@ -1422,12 +1523,16 @@
       elements.planDialog.close();
       return;
     }
-    const { day, course, queue } = state.picker;
+    const { day, position, queue } = state.picker;
     const option = event.target.closest("[data-pick]");
     if (option) {
-      const recipe = state.recipes.find((item) => item.id === option.dataset.pick);
-      state.plan[course][day] = recipe;
-      updatePlan(`Puesto «${displayTitle(recipe.title)}» el ${MENU_DAYS[day].toLowerCase()}.`);
+      pickDish(state.recipes.find((item) => item.id === option.dataset.pick));
+      return;
+    }
+    const kind = event.target.closest("[data-plan-kind]");
+    if (kind) {
+      elements.planSearch.value = "";
+      setPlanKind(kind.dataset.planKind);
       return;
     }
     const scope = event.target.closest("[data-scope]");
@@ -1437,7 +1542,14 @@
     }
     const swap = event.target.closest("[data-swap]");
     if (swap) {
-      swapPlan(day, Number(swap.dataset.swap), state.picker.wholeDay ? "" : course);
+      const target = Number(swap.dataset.swap);
+      if (state.picker.wholeDay) {
+        swapDays(day, target);
+      } else {
+        // Se cambia por el del mismo tipo; si ese día no lo hay, se añade.
+        const kindThere = state.plan.days[target].findIndex((dish) => kindOf(dish) === kindOf(state.plan.days[day][position]));
+        moveDish({ day, position }, { day: target, position: kindThere });
+      }
       return;
     }
     if (event.target.closest("#plan-more")) {
@@ -1446,8 +1558,8 @@
       return;
     }
     if (event.target.closest("#plan-remove")) {
-      state.plan[course][day] = null;
-      updatePlan(`Quitado el ${COURSES[course].label.toLowerCase()} del ${MENU_DAYS[day].toLowerCase()}.`);
+      const recipe = state.plan.days[day][position];
+      changePlan(() => state.plan.days[day].splice(position, 1), `Quitado: ${displayTitle(recipe.title)}`);
     }
   }
 
@@ -1455,12 +1567,12 @@
     elements.weeklyPlan.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-plan-day]");
       if (button) {
-        openPlanDialog(Number(button.dataset.planDay), button.dataset.planCourse);
+        openPlanDialog(Number(button.dataset.planDay), Number(button.dataset.planPosition ?? -1));
       }
     });
     elements.planDialog.addEventListener("click", onPlanDialogClick);
     elements.planSearch.addEventListener("input", renderSuggestions);
-    state.planDrag = window.RecetarioArrastrar.activar(elements.weeklyPlan, (from, target) => swapPlan(from.day, target, from.course));
+    state.planDrag = window.RecetarioArrastrar.activar(elements.weeklyPlan, moveDish);
   }
 
   function describeWeeklyPlan(source, allowFallback, counts) {
@@ -1994,6 +2106,9 @@
     elements.planMore = qs("#plan-more");
     elements.planSearch = qs("#plan-search");
     elements.planScope = qs("#plan-scope");
+    elements.planSwap = qs("#plan-swap");
+    elements.planKinds = qs("#plan-kinds");
+    elements.planToast = qs("#plan-toast");
     elements.planHint = qs("#plan-hint");
     elements.planSwapTitle = qs("#plan-swap-title");
     elements.planDays = qs("#plan-days");

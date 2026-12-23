@@ -418,7 +418,7 @@ select {
 
 .day-card {
   display: grid;
-  grid-template-columns: 112px repeat(2, minmax(0, 1fr));
+  grid-template-columns: 112px minmax(0, 1fr);
   gap: 10px;
   align-items: stretch;
   border: 1px solid var(--line);
@@ -432,14 +432,44 @@ select {
   background: #fdf1e4;
 }
 
-.day-card h3 {
+.day-head {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  gap: 4px;
-  margin: 0;
+  gap: 2px;
   padding-left: 6px;
+}
+
+.day-dishes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.day-empty {
+  margin: 0;
+  align-self: center;
+  color: var(--muted);
+  padding: 12px 6px;
+}
+
+.plan-add {
+  min-height: 36px;
+  border: 0;
+  background: none;
+  color: var(--clay-dark);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.day-card h3 {
+  margin: 0;
   color: var(--clay-dark);
   font-size: 1.05rem;
 }
@@ -452,17 +482,6 @@ select {
   font-size: 0.68rem;
   padding: 2px 8px;
   text-transform: uppercase;
-}
-
-/* iPad en vertical: primero y segundo uno debajo del otro. */
-@media (min-width: 641px) and (max-width: 860px) {
-  .day-card {
-    grid-template-columns: 112px minmax(0, 1fr);
-  }
-
-  .day-card h3 {
-    grid-row: span 2;
-  }
 }
 
 .plan-slot {
@@ -817,11 +836,11 @@ a.plan-dish:hover {
     gap: 6px;
   }
 
-  .day-card h3 {
+  .day-head {
     flex-direction: row;
     align-items: center;
-    gap: 8px;
-    padding: 2px 4px;
+    justify-content: space-between;
+    padding: 0 6px;
   }
 
   .plan-thumb {

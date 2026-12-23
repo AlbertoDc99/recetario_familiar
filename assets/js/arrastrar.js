@@ -11,10 +11,12 @@
     let drag = null;
     let ignoreClickUntil = 0;
 
+    // Otro plato (se cambian) o, si no se señala ninguno, el día entero (se lleva allí).
     function targetAt(x, y) {
-      const card = document.elementFromPoint(x, y)?.closest(".day-card");
+      const element = document.elementFromPoint(x, y);
+      const card = element?.closest(".day-card");
       if (!card || !container.contains(card) || Number(card.dataset.day) === drag.day) return null;
-      return card.querySelector(`[data-course="${drag.course}"]`);
+      return element.closest("[data-drag]") || card;
     }
 
     function mark(target) {
@@ -59,7 +61,7 @@
 
     function finish(drop) {
       if (!drag) return;
-      const { active, target, source, ghost, day, course } = drag;
+      const { active, target, source, ghost, day, position } = drag;
       window.clearTimeout(drag.timer);
       window.cancelAnimationFrame(drag.frame);
       ghost?.remove();
@@ -70,7 +72,7 @@
       if (!active) return;
       // Al soltar no se debe abrir la receta.
       ignoreClickUntil = Date.now() + 400;
-      if (drop && target) onDrop({ day, course }, Number(target.closest(".day-card").dataset.day));
+      if (drop && target) onDrop({ day, position }, { day: Number(target.dataset.day), position: Number(target.dataset.position ?? -1) });
     }
 
     container.addEventListener("pointerdown", (event) => {
@@ -80,7 +82,7 @@
       drag = {
         source,
         day: Number(source.dataset.day),
-        course: source.dataset.course,
+        position: Number(source.dataset.position),
         pointer: event.pointerId,
         touch: event.pointerType !== "mouse",
         handle: Boolean(event.target.closest(".plan-grip")),
