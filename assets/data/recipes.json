@@ -5,8 +5,11 @@
     "category": "Salado",
     "subcategory": "Primeros",
     "type": "Verduras y hortalizas",
-    "image": "",
-    "images": [],
+    "image": "assets/img/recetas/asadillo-para-vagos-my1etrxx1.jpg",
+    "images": [
+      "assets/img/recetas/asadillo-para-vagos-my1etrxx1.jpg",
+      "assets/img/recetas/asadillo-para-vagos-my1etrxx2.jpg"
+    ],
     "time": "15 minutos",
     "difficulty": "Ninguna",
     "servings": "4",
